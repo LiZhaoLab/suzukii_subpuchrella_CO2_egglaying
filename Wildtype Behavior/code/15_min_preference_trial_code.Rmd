@@ -1,0 +1,282 @@
+---
+title: "15-minute preference trials"
+author: "Alice Gadau"
+date: "6/22/2021"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library("ggplot2")
+library(tidyverse)
+library("gapminder")
+library(cowplot)
+```
+
+```{r}
+theme_ruta <- function(){ 
+   # font <- "Arial"   #assign font family up front
+    
+    theme_bw() %+replace%    #replace elements we want to change
+    
+    theme(
+      axis.title = element_text(             #axis titles
+                   #family = font,            #font family
+                   size = 12),               #font size
+      
+      axis.text = element_text(              #axis text
+                  # family = font,            #axis famuly
+                   size = 12),                #font size,
+      
+      #grid elements
+      panel.border= element_blank()) + 
+    theme(plot.background = element_blank(),
+        legend.position="none",
+        axis.title.x = element_blank(),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.line.y = element_line(size = 0.5), 
+        axis.text.x = element_text(angle = 20,size=12, face = "italic", color = "black"),axis.text.y = element_text( face="plain", color="black", size=12, angle=0))
+ 
+}
+
+```
+
+
+```{r}
+
+df <- read.csv("../data/15_minute_preference_trials_70.csv", header = TRUE, stringsAsFactors = FALSE)
+df <- na.omit(df)
+
+df2 <- read.csv("./New_overnight_positional_preference.csv", header = TRUE, stringsAsFactors = FALSE)
+df2$species2 <- df2$Species
+df2[df2$species2 == "D.subpulchrella NGN6", ]$species2 <- "D.subpulchrella"
+df2[df2$species2 == "D.subpulchrella Genome", ]$species2 <- "D.subpulchrella"
+df2[df2$species2 == "D.suzukii Genome", ]$species2 <- "D.suzukii"
+df2[df2$species2 == "D.suzukii SGD 17-5", ]$species2 <- "D.suzukii"
+
+df2 <- na.omit(df2)
+df2$PI <- as.numeric(df2$PI)
+palette7 <- c("#FFAE1A","#0099CC","#000000")
+
+length(df[df$Species.2 == "D.suzukii", ]$trial)
+```
+
+```{r}
+ggplot(data=df2, aes(x=Species, y=PI, group=Species,fill = airflow)) + geom_boxplot(alpha = 0.7, outlier.shape = NA)+ geom_jitter(size=6, alpha=.9, shape=21,position=position_jitter(0.3))+
+  ylim(-1.1, 1.1) +xlab("Species") + ylab("Positional Preference Index") +theme_classic()
+```
+
+
+
+```{r}
+
+ggplot(data=df, aes(df$Species,df$PI)) +
+  geom_point(aes(color=as.character(df$Round)), size = 3, alpha = 8/10)+
+  geom_line(aes(group = as.character(df$trial)), alpha = 6/10) +
+  ylim(-1, 1) +xlab("Species") + ylab("Preference Index")+ theme_classic()+theme(axis.text=element_text(size=20),
+        axis.title=element_text(size=30,face="bold"), legend.title = element_text(size = 20), legend.key.size = unit(1.5, "cm"), legend.text = element_text(size = 20))
+#ggsave("scatterplot_connecting_paired_points_with_lines_ggplot2.png")'
+df
+
+```
+
+```{r}
+plot1 <- ggplot(data=df, aes(x=df$Species_2,fill= df$Species_2, y=df$PI)) +
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.15), show.legend = FALSE) +
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  geom_hline(yintercept=0,linetype="solid", color = "black") +
+  ylim(-1.01, 1.01) +
+  ylab("Positional Preference Index (PPI)") +
+  theme_ruta() + 
+  theme(aspect.ratio=1)
+#save_plot("../figures/overnight_OPI_CO2_9_26_22.pdf", plot1,  base_width = 2.5, base_height= 3)
+
+#Significant against groups
+kruskal.test(df$PI ~ as.factor(x=df$Species_2))
+pairwise.wilcox.test(summed_df$total_PI, as.factor(summed_df$Species_2), correct=FALSE, p.adjust.method = "bonferroni")
+
+#different from zero
+
+p=c(wilcox.test(summed_df[summed_df$Species_2 == "D.melanogaster",]$total_PI, mu = 0, alternative = "two.sided")$p.value, wilcox.test(summed_df[summed_df$Species_2 == "D.suzukii",]$total_PI, mu = 0, alternative = "two.sided")$p.value, wilcox.test(summed_df[summed_df$Species_2 == "D.subpulchrella",]$total_PI, mu = 0, alternative = "two.sided")$p.value)
+
+p.adjust(p, method = "holm")
+```
+
+```{r}
+df$Species_2 <- sub(" .*", "", df$Species)
+
+
+for (i in 1:length(df$trial)) {
+  df$total_PI[i] <- (df$PI[i]+df$PI[i+1]) / 2
+}
+
+
+summed_df <- df[df$Round == "1", ]
+
+plot1 <- ggplot(data=summed_df, aes(x=summed_df$Species_2, fill= summed_df$Species_2, y=summed_df$total_PI)) +
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.15), show.legend = FALSE) +
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  geom_hline(yintercept=0,linetype="solid", color = "black") +
+  ylim(-1.01, 1.01) +
+  ylab("Positional Preference Index (PPI)") +
+  theme_ruta() + 
+  theme(aspect.ratio=1)
+save_plot("../figures/positional_preference_average.pdf", plot1,  base_width = 2.5, base_height= 2.5)
+```
+
+
+```{r}
+#Significant against groups
+kruskal.test(summed_df$total_PI ~ as.factor(summed_df$Species_2))
+pairwise.wilcox.test(summed_df$total_PI, as.factor(summed_df$Species_2), correct=FALSE, p.adjust.method = "holm")
+
+#different from zero
+
+p=c(wilcox.test(summed_df[summed_df$Species_2 == "D.melanogaster",]$total_PI, mu = 0, alternative = "two.sided")$p.value, wilcox.test(summed_df[summed_df$Species_2 == "D.suzukii",]$total_PI, mu = 0, alternative = "two.sided")$p.value, wilcox.test(summed_df[summed_df$Species_2 == "D.subpulchrella",]$total_PI, mu = 0, alternative = "two.sided")$p.value)
+
+p.adjust(p, method = "holm")
+```
+
+
+```{r}
+ggplot(data=summed_df, aes(x=Species_2, y=total_PI,fill = Species_2)) +scale_colour_manual(values=palette7) + scale_fill_manual(values=palette7) +ylim(-2.1, 2.1) +xlab("Species") + ylab("Positional Preference Index")+ theme_classic()+
+  theme(text=element_text(size=30, family="Calibri-Light", face = "plain"),
+        axis.title=element_text(size=30,face = "plain", family="Calibri-Light"))+ geom_boxplot(alpha = 0.7, outlier.shape = NA)+ geom_jitter(size=6, alpha=.9, shape=21,position=position_jitter(0.3))+ guides(fill=guide_legend(title="Species", family = "Calibri-LightItalic"))+ geom_hline(yintercept=0, linetype="dashed", color = "black")
+
+#ggsave("summed_15_minutes_preference.png", width = 30, height = 20, units = "cm")
+
+```
+
+```{r}
+df_r_1 <- df[df$Round == 1, ]
+ggplot(data=df_r_1, aes(x=Species_2, y=PI, group=Species_2,fill = Species_2)) +scale_colour_manual(values=palette7) + scale_fill_manual(values=palette7) +
+  ylim(-1.1, 1.1) +xlab("Species") + ylab("Positional Preference Index")+ theme_classic()+theme(axis.text=element_text(size=20),
+        axis.title=element_text(size=30,face="bold"), legend.title = element_text(size = 15), legend.key.size = unit(1.5, "cm"), legend.text = element_text(size = 15))+ geom_boxplot(alpha = 0.7, outlier.shape = NA)+ geom_jitter(size=6, alpha=.9, shape=21,position=position_jitter(0.3))+ geom_hline(yintercept=0, linetype="dashed", color = "black")+ ggtitle("Preference Index Round One")+ guides(fill=guide_legend(title="Species"))+ theme(plot.title = element_text(size = 25, face = "bold", hjust = 0.5))
+
+
+ggsave("round_1_15_minutes_preference.png", width = 30, height = 20, units = "cm")
+```
+```{r}
+
+#Significant against groups
+kruskal.test(df_r_1$PI ~ as.factor(df_r_1$Species_2))
+pairwise.wilcox.test(df_r_1$PI, as.factor(df_r_1$Species_2), correct=FALSE, p.adjust.method = "bonferroni")
+
+#different from zero
+
+p=c(wilcox.test(df_r_1[df_r_1$Species_2 == "D.melanogaster",]$PI, mu = 0, alternative = "two.sided")$p.value, wilcox.test(df_r_1[df_r_1$Species_2 == "D.suzukii",]$PI, mu = 0, alternative = "two.sided")$p.value, wilcox.test(df_r_1[df_r_1$Species_2 == "D.subpulchrella",]$PI, mu = 0, alternative = "two.sided")$p.value)
+
+p.adjust(p, method = "bonferroni")
+```
+
+
+```{r}
+overnight_pref <- read.csv("./overnight_preference_data.csv", header = TRUE)
+overnight_pref <- na.omit(overnight_pref)
+```
+
+
+```{r}
+ggplot(data=overnight_pref, aes(x=overnight_pref$Species,fill = overnight_pref$Species, y=overnight_pref$PI)) +scale_colour_manual(values=palette7) + scale_fill_manual(values=palette7) +
+  ylim(-1.2, 1.2) +xlab("Species") + ylab("Positional Preference Index") + theme_classic()+
+  theme(text=element_text(size=30, family="Calibri-Light", face = "plain"),
+        axis.title=element_text(size=30,face = "plain", family="Calibri-Light"))+geom_boxplot(alpha = 0.7, outlier.shape = NA)+ geom_jitter(size=6, alpha=1, shape=21,position=position_jitter(0.3))+ geom_hline(yintercept=0, linetype="dashed", color = "black")+ guides(fill=guide_legend(title="Species"))+ theme(plot.title = element_text(size = 25, face = "bold", hjust = 0.5))
+ggsave("overnight_fly_preference.png", width = 30, height = 20, units = "cm")
+```
+
+```{r}
+egg_df <- read.csv("./egg_laying_trials.csv", stringsAsFactors = FALSE)
+egg_df<- na.omit(egg_df)
+egg_df[egg_df$OPI.. == 'na', ]$OPI..<- NA
+
+length(egg_df[egg_df$Species == "D.melanogaster", ]$Date)
+```
+
+```{r}
+ggplot(data=egg_df, aes(x=egg_df$Species,fill = Species, y=Total.eggs)) +scale_colour_manual(values=palette7) + scale_fill_manual(values=palette7) +xlab("Species") + ylab("Total eggs laid")+ theme_classic()+
+  theme(text=element_text(size=30, family="Calibri-Light", face = "plain"),
+        axis.title=element_text(size=30,face = "plain", family="Calibri-Light"))+geom_boxplot(alpha = 0.7, outlier.shape = NA)+ geom_jitter(size=6, alpha=1, shape=21,position=position_jitter(0.3))+ guides(fill=guide_legend(title="Species"))+ theme(plot.title = element_text(size = 25, face = "bold", hjust = 0.5))
+
+ggsave("total_eggs.png", width = 30, height = 20, units = "cm")
+```
+
+```{r}
+
+
+#Significant against groups
+kruskal.test(egg_df$Total.eggs ~ as.factor(egg_df$Species))
+pairwise.wilcox.test(egg_df$Total.eggs, as.factor(egg_df$Species), correct=FALSE, p.adjust.method = "bonferroni")
+
+
+```
+
+
+```{r}
+
+ggplot(data=egg_df, aes(x=egg_df$Species, y=as.numeric(egg_df$OPI..), group=Species,fill = Species))+scale_colour_manual(values=palette7) + scale_fill_manual(values=palette7) +xlab("Species") + ylab("Oviposition Preference Index")+ theme_classic()+
+  theme(text=element_text(size=30, family="Calibri-Light", face = "plain"),
+        axis.title=element_text(size=30,face = "plain", family="Calibri-Light"))+geom_boxplot(alpha = 0.7, outlier.shape = NA)+ geom_jitter(size=6, alpha=1, shape=21,position=position_jitter(0.3))+ geom_hline(yintercept=0, linetype="dashed", color = "black")+ guides(fill=guide_legend(title="Species"))+ theme(plot.title = element_text(size = 25, face = "bold", hjust = 0.5))
+
+ggsave("OPI_overnight.png", width = 30, height = 20, units = "cm")
+```
+
+
+```{r}
+wilcox.test(df_r_1[df_r_1$Species_2 == "D.suzukii",]$PI, mu = 0, alternative = "two.sided")
+```
+
+No air vs. air
+
+```{r}
+air_position <- read.csv("./no_air_v_air_overnight_fly.csv", stringsAsFactors = FALSE)
+air_position<- na.omit(air_position)
+air_position$PI.. <- as.numeric(air_position$PI..)
+```
+
+```{r}
+ggplot(data=air_position, aes(x=Species,fill = Species, y=PI..))+scale_colour_manual(values=palette7[c(1,3)]) + scale_fill_manual(values=palette7[c(1,3)]) +
+  ylim(-1.2, 1.2) +xlab("Species") + ylab("Positional Preference Index")+ theme_classic()+
+  theme(text=element_text(size=30, family="Calibri-Light", face = "plain"),
+        axis.title=element_text(size=30,face = "plain", family="Calibri-Light"))+geom_boxplot(alpha = 0.7, outlier.shape = NA)+ geom_jitter(size=6, alpha=1, shape=21,position=position_jitter(0.3))+ geom_hline(yintercept=0, linetype="dashed", color = "black") + guides(fill=guide_legend(title="Species"))+ theme(plot.title = element_text(size = 25, face = "bold", hjust = 0.5))
+
+ggsave("position_overnight_air_v_nair.png", width = 30, height = 20, units = "cm")
+```
+
+```{r}
+p=c(wilcox.test(air_position[air_position$Species == "D.melanogaster",]$PI.., mu = 0, alternative = "two.sided")$p.value, wilcox.test(air_position[air_position$Species == "D.suzukii",]$PI.., mu = 0, alternative = "two.sided")$p.value)
+
+p.adjust(p, method = "bonferroni")
+```
+
+```{r}
+air_eggs <- read.csv("./no_air_v_air_overnight.csv", stringsAsFactors = FALSE)
+air_eggs<- na.omit(air_eggs)
+
+class(air_eggs$OPI.for.no.air.)
+```
+
+```{r}
+ggplot(data=air_eggs, aes(x=species,fill = species, y=OPI.for.no.air.))+scale_colour_manual(values=palette7[c(1,3)]) + scale_fill_manual(values=palette7[c(1,3)]) +
+  ylim(-1.2, 1.2) +xlab("Species") + ylab("Oviposition Preference Index")+ theme_classic()+
+  theme(text=element_text(size=30, family="Calibri-Light", face = "plain"),
+        axis.title=element_text(size=30,face = "plain", family="Calibri-Light"))+geom_boxplot(alpha = 0.7, outlier.shape = NA)+ geom_jitter(size=6, alpha=1, shape=21,position=position_jitter(0.3))+ geom_hline(yintercept=0, linetype="dashed", color = "black")+ guides(fill=guide_legend(title="Species"))+ theme(plot.title = element_text(size = 25, face = "bold", hjust = 0.5))
+
+ggsave("OPI_overnight_air_v_nair.png", width = 30, height = 20, units = "cm")
+```
+
+
+```{r}
+p=c(wilcox.test(air_eggs[air_eggs$species == "D.melanogaster",]$OPI.for.no.air., mu = 0, alternative = "two.sided")$p.value, wilcox.test(air_eggs[air_eggs$species == "D.suzukii",]$OPI.for.no.air., mu = 0, alternative = "two.sided")$p.value)
+
+p.adjust(p, method = "bonferroni")
+```

@@ -1,0 +1,364 @@
+---
+title: "transgenic behavior trials"
+author: "Alice"
+date: "2024-02-28"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library("ggplot2")
+library(tidyverse)
+library("gapminder")
+library(tidyverse)
+library(scales) 
+library("viridis")  
+library("ggthemes")
+library("svglite")
+library("cowplot")
+
+```
+
+#order in df is Mel GAL4; "grey"
+#MEL Gal4>Mel uas; "#5AAE61" D
+#mel GAL4 > sub UAS; "#FA9FB5" F
+#mel GAL4 > suz UAS; "#C2A5CF" G
+
+#sub GAL4 > mel UAS; "#1B7837" E
+#sub GAL4 > sub UAS; "#DD3497" B
+#sub GAL4 > suz UAS; "#9970AB" I
+#suz GAL4;"lightgrey"
+#suz GAL4 > mel UAS;"#A6DBA0" C
+#suz GAL4 > sub UAS; "#AE017E" H
+#suz GAL4 > suz UAS"#762A83" A
+
+```{r}
+egg_laying_transgenic <- read.csv("../data/transgenic/total eggs_EPF_6_20.csv") 
+
+table(egg_laying_transgenic$cross)
+
+  tb <- aggregate(egg_laying_transgenic$Eggs.per.fly.minus.center, by = list(egg_laying_transgenic$cross), FUN = mean) %>% 
+  rename(cross =Group.1 , mean =x) %>%
+  right_join(egg_laying_transgenic) %>%
+ # filter(Total.eggs.minus.center > 0) %>%
+  filter(!(cross %in% c("suz GAL4")))
+table(tb$cross)     
+```
+#correct colors below here:
+```{r}
+
+               # A        B            C           D         E           F         G         H           I     
+#palette3 = c("#c51b8a","#9970AB", "#A6DBA0", "#5AAE61","#1B7837", "#756bb1", "#eD3497","#8856a7", "#AE017E" )
+
+
+
+plot1 <- aggregate(egg_laying_transgenic$Eggs.per.fly.minus.center, by = list(egg_laying_transgenic$cross), FUN = mean) %>% 
+  rename(cross =Group.1 , mean =x) %>%
+  right_join(egg_laying_transgenic)  %>%
+  filter(!(cross %in% c("suz GAL4"))) %>%
+  filter(!(cross %in% c("sub GAL4"))) %>%
+  
+  
+  ggplot(aes(x = factor(cross, levels = c("mel GAL4", 
+                                          "sub GAL4 > suz UAS", 
+                                          "mel GAL4 > suz UAS",
+                                          "suz GAL4 > suz UAS", 
+                                          "sub GAL4 > sub UAS",
+                                          "mel GAL4 > sub UAS",
+                                          "suz GAL4 > sub UAS",  
+                                          "sub GAL4 > mel UAS", 
+                                          "mel GAL4 > mel UAS", 
+                                          "suz GAL4 > mel UAS")), 
+             y = Eggs.per.fly.minus.center, 
+             fill = cross)) +
+   scale_fill_manual(values = c("mel GAL4" = "grey",
+                                 "suz GAL4 > mel UAS"= "#A6DBA0", 
+                                 "suz GAL4 > sub UAS"= "#8856a7", 
+                                 "suz GAL4 > suz UAS"= "#c51b8a",
+                                 "mel GAL4 > mel UAS"= "#5AAE61", 
+                                 "mel GAL4 > sub UAS"= "#756bb1", 
+                                 "mel GAL4 > suz UAS"= "#eD3497", 
+                                 "sub GAL4 > mel UAS"= "#1B7837", 
+                                 "sub GAL4 > sub UAS"= "#9970AB", 
+                                 "sub GAL4 > suz UAS"= "#AE017E")) +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.2),show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(color="black", size=12, angle=0),
+  axis.text.x = element_text(color="black", size=12, angle=20),
+  axis.title.x = element_blank(),
+  axis.title.y = element_blank(),
+   legend.position = "none") +
+  theme(aspect.ratio=.7, 
+        )
+
+ #save_plot("../figures/transgenic_mean_se_same_order_aspsth.pdf", plot1,  base_width = 6, base_height= 4)
+```
+#remove the KO from graph
+
+```{r}
+
+plot2 <- aggregate(egg_laying_transgenic$Eggs.per.fly.minus.center, by = list(egg_laying_transgenic$cross), FUN = mean) %>% 
+  rename(cross =Group.1 , mean =x) %>%
+  right_join(egg_laying_transgenic)  %>%
+  filter(!(cross %in% c("suz GAL4"))) %>%
+  filter(!(cross %in% c("sub GAL4"))) %>%
+  filter(!(cross %in% c("mel GAL4"))) %>%
+  
+  
+  ggplot(aes(x = factor(cross, levels = c("sub GAL4 > suz UAS", 
+                                          "mel GAL4 > suz UAS",
+                                          "suz GAL4 > suz UAS", 
+                                          "sub GAL4 > sub UAS",
+                                          "mel GAL4 > sub UAS",
+                                          "suz GAL4 > sub UAS",  
+                                          "sub GAL4 > mel UAS", 
+                                          "mel GAL4 > mel UAS", 
+                                          "suz GAL4 > mel UAS")), 
+             y = Eggs.per.fly.minus.center, 
+             fill = cross)) +
+   scale_fill_manual(values = c("suz GAL4 > mel UAS"= "#A6DBA0", 
+                                 "suz GAL4 > sub UAS"= "#8856a7", 
+                                 "suz GAL4 > suz UAS"= "#c51b8a",
+                                 "mel GAL4 > mel UAS"= "#5AAE61", 
+                                 "mel GAL4 > sub UAS"= "#756bb1", 
+                                 "mel GAL4 > suz UAS"= "#eD3497", 
+                                 "sub GAL4 > mel UAS"= "#1B7837", 
+                                 "sub GAL4 > sub UAS"= "#9970AB", 
+                                 "sub GAL4 > suz UAS"= "#AE017E")) +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.2),show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(color="black", size=12, angle=0),
+  axis.text.x = element_text(color="black", size=12, angle=20),
+  axis.title.x = element_blank(),
+  axis.title.y = element_blank(),
+   legend.position = "none") +
+  theme(aspect.ratio=.8, 
+        )
+save_plot("../figures/transgenic_mean_se_psth_minusKO.pdf", plot2,  base_width = 6, base_height= 4)
+
+```
+
+
+
+
+
+
+
+```{r}
+
+#egg_laying_transgenic <- read.csv("../data/transgenic/egg laying data all.csv") 
+egg_laying_transgenic <- read.csv("../data/transgenic/total eggs_EPF_6_20.csv") 
+
+df <- aggregate(as.numeric(egg_laying_transgenic$Eggs.per.fly.minus.center), by = list(egg_laying_transgenic$cross), FUN = mean) %>% 
+  rename(cross =Group.1 , mean =x) %>%
+  right_join(egg_laying_transgenic) %>%
+  filter(!(cross %in% c("mel GAL4", "suz GAL4", "sub GAL4")))
+
+
+code <- matrix("", nrow=9, ncol=2)
+
+rownames(code) <- c("mel GAL4 > mel UAS", "mel GAL4 > sub UAS", "mel GAL4 > suz UAS", "sub GAL4 > mel UAS", "sub GAL4 > sub UAS", "sub GAL4 > suz UAS", "suz GAL4 > mel UAS", "suz GAL4 > sub UAS", "suz GAL4 > suz UAS")
+
+colnames(code) <- c("UAS", "GAL4")
+code["mel GAL4 > mel UAS", ] <- c("MEL", "MEL")
+code["mel GAL4 > sub UAS", ] <- c("SUB", "MEL")
+code["mel GAL4 > suz UAS", ] <- c("SUZ", "MEL")
+
+code["sub GAL4 > mel UAS", ] <- c("MEL", "SUB")
+code["sub GAL4 > sub UAS", ] <- c("SUB", "SUB")
+code["sub GAL4 > suz UAS", ] <- c("SUZ", "SUB")
+
+code["suz GAL4 > mel UAS", ] <- c("MEL", "SUZ")
+code["suz GAL4 > sub UAS", ] <- c("SUB", "SUZ")
+code["suz GAL4 > suz UAS", ] <- c("SUZ", "SUZ")
+
+
+df1 <-unlist(lapply(df[,"cross"], function(x) code[x,"UAS"]))
+df2 <- unlist(lapply(df[,"cross"], function(x) code[x,"GAL4"]))
+
+df_stat <- cbind(df[,c(1:2,11)], as.factor(df1), as.factor(df2))
+colnames(df_stat) <- c("cross","mean", "Eggs.per.fly.minus.center", "UAS", "GAL4")
+ 
+
+
+#UAS - stats
+kruskal.test(df_stat$Eggs.per.fly.minus.center ~ as.factor(df_stat$UAS))
+pairwise.wilcox.test(df_stat$Eggs.per.fly.minus.center , as.factor(df_stat$UAS), correct=FALSE, p.adjust.method = "holm")
+
+#GAL4 - stats
+kruskal.test(df_stat$Eggs.per.fly.minus.center ~ as.factor(df_stat$GAL4))
+pairwise.wilcox.test(df_stat$Eggs.per.fly.minus.center , as.factor(df_stat$GAL4), correct=FALSE, p.adjust.method = "holm")
+
+```
+
+```{r}
+library(viridis)
+df_heat <- df_stat %>% select(cross,mean, UAS, GAL4) %>%
+  unique
+palette_viri <- viridis(256, option = "plasma", direction = -1)[15:240]
+heatmap_plot <- 
+  ggplot(df_heat, aes(x = GAL4, y = UAS, fill = mean)) +
+  geom_tile() +
+  #scale_fill_gradient(high = "#990000", low = "#ffd41a") +
+ # scale_fill_viridis(option="rocket", direction = -1) +
+  scale_fill_gradientn(colors = palette_viri)+
+  geom_tile() +
+  labs(x = "GAL4",
+       y = "UAS") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0)) +
+  theme(aspect.ratio=1) 
+
+save_plot("../figures/heatmap_mean_behavior_transgenic_4_4.pdf",heatmap_plot,  base_width = 4, base_height= 4)
+```
+#Behavior transgenic
+```{r}
+#remove any OPI of 0
+reg <- egg_laying_transgenic %>%
+  select(cross, OPI) %>%
+  filter(!is.na(OPI))
+
+#merge the KO strains and remove OPI of 0
+KO <- egg_laying_transgenic %>%
+  mutate(cross_ko_merge = if_else(cross %in% c("mel GAL4", "suz GAL4", "sub GAL4"),
+                                  "KO",
+                                  cross)) %>%
+  select(OPI, cross_ko_merge) %>%
+  filter(!is.na(OPI)) %>%
+  mutate(OPI = as.numeric(as.character(OPI)))
+  
+KO_eggs <- egg_laying_transgenic %>%
+  mutate(cross_ko_merge = if_else(cross %in% c("mel GAL4", "suz GAL4", "sub GAL4"),
+                                  "KO",
+                                  cross)) %>%
+  select(Eggs.per.fly.minus.center, cross_ko_merge)%>%
+  mutate(Eggs.per.fly.minus.center = as.numeric(as.character(Eggs.per.fly.minus.center)))
+
+
+```
+
+
+```{r}
+
+
+OPI_KO <- KO %>% 
+  ggplot(aes(x = factor(cross_ko_merge, 
+                          levels = c("KO", 
+                                     "sub GAL4 > suz UAS", 
+                                     "mel GAL4 > suz UAS",
+                                     "suz GAL4 > suz UAS", 
+                                     "sub GAL4 > sub UAS",
+                                     "mel GAL4 > sub UAS", 
+                                     "suz GAL4 > sub UAS",  
+                                     "sub GAL4 > mel UAS", 
+                                     "mel GAL4 > mel UAS", 
+                                     "suz GAL4 > mel UAS")), 
+             y = OPI, 
+             fill = cross_ko_merge)) +
+  scale_fill_manual(values = c("KO" = "grey",
+                               "suz GAL4 > mel UAS" = "#A6DBA0", 
+                               "suz GAL4 > sub UAS" = "#8856a7", 
+                               "suz GAL4 > suz UAS" = "#c51b8a",
+                               "mel GAL4 > mel UAS" = "#5AAE61", 
+                               "mel GAL4 > sub UAS" = "#756bb1", 
+                               "mel GAL4 > suz UAS" = "#eD3497", 
+                               "sub GAL4 > mel UAS" = "#1B7837", 
+                               "sub GAL4 > sub UAS" = "#9970AB", 
+                               "sub GAL4 > suz UAS" = "#AE017E")) +
+  geom_jitter(size = 3, shape = 21, position = position_jitter(0.2), show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0)) +
+  theme(aspect.ratio=.8) +
+  theme(legend.position = "none")
+#save_plot("../figures/transgenic_OPI_KO.pdf", OPI_KO,  base_width = 6, base_height= 4)
+
+#pairwise aov
+
+model <- aov(OPI ~ cross_ko_merge, data = KO)
+
+# 2. Tukey pairwise comparisons
+tukey <- TukeyHSD(model, "cross_ko_merge", conf.level = 0.95)
+
+# 3. Extract compact letter display
+letters <- multcompView::multcompLetters4(model, tukey)
+
+# 4. Summarize means by genotype (cross) and add letters
+summary_table <- KO %>%
+  group_by(cross_ko_merge) %>%
+  summarise(mean_OPI = mean(OPI), .groups = "drop") %>%
+  mutate(group = letters$cross_ko_merge[cross_ko_merge])
+
+print(summary_table)
+```
+
+```{r}
+OPI_KO_eggs <- KO_eggs %>% 
+  ggplot(aes(x = factor(cross_ko_merge, 
+                          levels = c("KO", 
+                                     "sub GAL4 > suz UAS", 
+                                     "mel GAL4 > suz UAS",
+                                     "suz GAL4 > suz UAS", 
+                                     "sub GAL4 > sub UAS",
+                                     "mel GAL4 > sub UAS", 
+                                     "suz GAL4 > sub UAS",  
+                                     "sub GAL4 > mel UAS", 
+                                     "mel GAL4 > mel UAS", 
+                                     "suz GAL4 > mel UAS")), 
+             y = Eggs.per.fly.minus.center, 
+             fill = cross_ko_merge)) +
+  scale_fill_manual(values = c("KO" = "grey",
+                               "suz GAL4 > mel UAS" = "#A6DBA0", 
+                               "suz GAL4 > sub UAS" = "#8856a7", 
+                               "suz GAL4 > suz UAS" = "#c51b8a",
+                               "mel GAL4 > mel UAS" = "#5AAE61", 
+                               "mel GAL4 > sub UAS" = "#756bb1", 
+                               "mel GAL4 > suz UAS" = "#eD3497", 
+                               "sub GAL4 > mel UAS" = "#1B7837", 
+                               "sub GAL4 > sub UAS" = "#9970AB", 
+                               "sub GAL4 > suz UAS" = "#AE017E")) +
+  geom_jitter(size = 3, shape = 21, position = position_jitter(0.2), show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0)) +
+  theme(aspect.ratio=.8) +
+  theme(legend.position = "none")
+
+save_plot("../figures/transgenic_eggs_per_fly_merged_KO.pdf", OPI_KO_eggs,  base_width = 6, base_height= 4)
+
+
+
+model <- aov(Eggs.per.fly.minus.center ~ cross_ko_merge, data = KO_eggs)
+tukey <- TukeyHSD(model, "cross_ko_merge", conf.level = 0.95)
+letters <- multcompView::multcompLetters4(model, tukey)
+
+letter_df <- data.frame(
+  cross_ko_merge = names(letters$cross_ko_merge$Letters),
+  group = letters$cross_ko_merge$Letters,
+  stringsAsFactors = FALSE
+)
+
+# 5. Summarize means and join with letters
+summary_table <- KO_eggs %>%
+  group_by(cross_ko_merge) %>%
+  summarise(mean_value = mean(Eggs.per.fly.minus.center), .groups = "drop") %>%
+  left_join(letter_df, by = "cross_ko_merge")
+print(summary_table)
+```
+

@@ -1,0 +1,370 @@
+---
+title: "Peristimulus time histograms and statistic analysis at different areas of the curve"
+author: "Alice Gadau"
+date: "10/20/2021"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+#library(tidyverse)
+library("dplyr")
+library("ggplot2")
+library("extrafont")
+library("gridExtra")
+
+```
+
+```{r}
+theme_ruta <- function(){
+    
+    theme_bw() %+replace%    #replace elements we want to change
+    
+    theme(
+      #grid elements
+      panel.border= element_blank())+
+      theme(plot.background = element_blank(),
+        legend.position="none",
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.line.y = element_line(size = 0.5),
+        axis.line.x = element_line(size = 0.5),
+        axis.text.x = element_text(angle = 20, face = "italic", color = "black"),axis.text.y = element_text( face="plain", color="black", angle=0))
+ 
+}
+```
+
+
+```{r}
+theme_ruta_ephys <- function(){ 
+    theme_bw() %+replace%    #replace elements we want to change
+    
+    theme(
+      #grid elements
+      panel.border= element_blank())+theme(plot.background = element_blank(),
+        legend.position="none",
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.line.y = element_line(size = 0.5),
+        axis.line.x = element_line(size = 0.5),
+        axis.text.y = element_text(face="plain", color="black", size=12, angle=0))
+ 
+}
+
+```
+
+#Data visuals
+Load data
+```{r}
+allpsth_sub <- read.csv(file = "../data/allpsth_sub", stringsAsFactors = FALSE, header = F)
+allpsth_sub_all <- allpsth_sub
+allpsth_mel <- read.csv(file = "../data/allpsth_mel", stringsAsFactors = FALSE, header = F)
+allpsth_mel_all<- allpsth_mel
+allpsth_suz <- read.csv(file = "../data/allpsth_suz", stringsAsFactors = FALSE, header = F)
+allpsth_suz_all <- allpsth_suz
+
+palette7 <- c("#FFAE1A","#0099CC","#000000")
+
+```
+
+D. melanogaster PSTH
+```{r, warning=FALSE}
+
+df = as.data.frame(allpsth_mel_all)
+df$avg = rowMeans(df)
+df$time = 1:12000
+
+dfmel = df
+plot1 <- ggplot() + geom_line(data = df, aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(data = df, aes(x = time, y = V2), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V3), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V4), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V5), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V6), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V7), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V8), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V9), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = avg),  size=1.0, color = "#FFAE1A") +
+  ylab('Spike Rate (spikes/second)') +
+  theme_ruta_ephys() +
+  xlim(2000, 6000) +
+  ylim(0,600) + 
+  theme(aspect.ratio=1)
+ save_plot("../figures/mel_psth_with_time.pdf", plot1 ,  base_width = 3, base_height= 3)
+ #ggsave("Psth_all_mel_9_25.png", width = 7, height = 7, units = "cm")
+```
+D. suzukii PSTH
+```{r, warning=FALSE}
+
+df = as.data.frame(allpsth_suz_all)
+df$avg = rowMeans(df)
+df$time = 1:12000
+dfsuz = df
+plot2 <- ggplot() + geom_line(data = df, aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(data = df, aes(x = time, y = V2), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V3), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V4), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V5), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V6), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V7), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V8), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V9), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = avg),  size=1.0, color = "#000000")+
+  xlab('Time') +
+  ylab('Spike Rate (spikes/second)')+
+  theme_ruta_ephys() +
+  xlim(2000, 6000) +
+  ylim(0,600) + 
+  theme(aspect.ratio=1)
+ save_plot("../figures/SUZ_psth_with_time.pdf", plot2 ,  base_width = 3, base_height= 3)
+#ggsave("Psth_all_suz_9_25.png", width = 7, height = 7, units = "cm")
+ 
+```
+D. subpulchrella PSTH
+```{r, warning=FALSE}
+
+df = as.data.frame(allpsth_sub_all)
+df$avg = rowMeans(df)
+df$time = 1:12000
+dfsub= df
+plot3 <- ggplot() + geom_line(data = df, aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(data = df, aes(x = time, y = V2), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V3), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V4), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V5), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V6), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V7), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V8), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = V9), color = "grey", alpha=0.3)+
+  geom_line(data = df, aes(x = time, y = avg),  size=1.0, color = "#0099CC")+
+  xlab('Time') +
+  ylab('Spike Rate (spikes/second)') + theme_ruta_ephys() +
+  xlim(2000, 6000) +
+  ylim(0,600) + 
+  theme(aspect.ratio=1)
+ save_plot("../figures/sub_psth_with_time.pdf", plot3 ,  base_width = 3, base_height= 3)
+ #ggsave("Psth_all_sub_9_25.png", width = 7, height = 7, units = "cm")
+```
+
+
+
+```{r warning = FALSE}
+plot4 <- ggplot() + geom_line(data = dfsub, aes(x = time, y = avg),color = "#0099CC") +
+  geom_line(data = dfsuz, aes(x = time, y = avg), color = "#000000") +
+  geom_line(data = dfmel, aes(x = time, y = avg), color = "#FFAE1A")+
+  xlab('Time') +
+  ylab('Spike Rate (spikes/ms)')+ 
+  theme_ruta() + 
+  xlim(2000, 6000) +
+ ylim(0, 650) + 
+  theme(aspect.ratio=1)
+  save_plot("../figures/all_psth.pdf", plot4 ,  base_width = 3.5, base_height= 2.5)
+ 
+```
+
+
+##Statistics
+Avergage At Baseline 
+```{r}
+
+avg_sub_baseline <- as.data.frame(colMeans(allpsth_sub_all[0:2000,]))
+avg_mel_baseline <- as.data.frame(colMeans(allpsth_mel_all[0:2000,]))
+avg_suz_baseline <- as.data.frame(colMeans(allpsth_suz_all[0:2000,]))
+
+avg_sub_baseline <- tibble::rownames_to_column(avg_sub_baseline, "row_names")
+avg_suz_baseline <- tibble::rownames_to_column(avg_suz_baseline, "row_names")
+avg_mel_baseline <- tibble::rownames_to_column(avg_mel_baseline, "row_names")
+
+colnames(avg_sub_baseline) <- c("replicates", "avg spike rate at baseline") #ask Mary for name of this region 
+colnames(avg_suz_baseline) <- c("replicates", "avg spike rate at baseline") #ask Mary for name of this region 
+colnames(avg_mel_baseline) <- c("replicates", "avg spike rate at baseline") #ask Mary for name of this region 
+
+avg_sub_baseline$species <- "D. subpulchrella"
+avg_mel_baseline$species <- "D. melanogaster"
+avg_suz_baseline$species <- "D. suzukii"
+
+merged_df = rbind(rbind(avg_sub_baseline, avg_mel_baseline), avg_suz_baseline)
+
+
+plot_baseline <- ggplot(data=merged_df, aes(x=species, y=merged_df$`avg spike rate at baseline`,fill = species)) +
+  ylim(0, 400)+ 
+  ylab("Average spike rate at baseline (spikes/ms)") +
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  geom_jitter(size=3, alpha=1, shape=21,position=position_jitter(0.35), show.legend = FALSE)+
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean,geom='point', color="black") + 
+  geom_line(stat="summary", fun.y="mean", aes(group=merged_df$species)) +
+  theme_ruta_ephys() +
+  theme(aspect.ratio=1)
+
+#save_plot("../figures/wildtype supplement/boxplot_baseline.pdf",plot_baseline,  base_width = 3.5, base_height= 2.5)
+
+```
+
+
+
+Compared baseline rate with non-parametric anova and bonferroni adjustment 
+```{r}
+kruskal.test(merged_df$`avg spike rate at baseline` ~ as.factor(merged_df$species))
+pairwise.wilcox.test(merged_df$`avg spike rate at baseline`, as.factor(merged_df$species), correct=FALSE, p.adjust.method = "holm")
+
+
+
+
+two_species <- rbind(merged_df[merged_df$species == "D. suzukii", ], merged_df[merged_df$species == "D. melanogaster", ])
+two_new_species <- rbind(merged_df[merged_df$species == "D. subpulchrella", ], merged_df[merged_df$species == "D. melanogaster", ])
+two_newer_species <- rbind(merged_df[merged_df$species == "D. subpulchrella", ], merged_df[merged_df$species == "D. suzukii", ])
+
+
+```
+
+
+
+Average at steady state
+```{r}
+
+avg_sub <- as.data.frame(colMeans(allpsth_sub_all[4000:5000,]))
+avg_mel <- as.data.frame(colMeans(allpsth_mel_all[4000:5000,]))
+avg_suz <- as.data.frame(colMeans(allpsth_suz_all[4000:5000,]))
+
+avg_sub <- tibble::rownames_to_column(avg_sub, "row_names")
+avg_suz <- tibble::rownames_to_column(avg_suz, "row_names")
+avg_mel <- tibble::rownames_to_column(avg_mel, "row_names")
+
+colnames(avg_sub) <- c("replicates", "avg spike rate at steady state") #ask Mary for name of this region 
+colnames(avg_suz) <- c("replicates", "avg spike rate at steady state") #ask Mary for name of this region 
+colnames(avg_mel) <- c("replicates", "avg spike rate at steady state") #ask Mary for name of this region 
+
+avg_sub$species <- "D. subpulchrella"
+avg_mel$species <- "D. melanogaster"
+avg_suz$species <- "D. suzukii"
+
+merged_df = rbind(rbind(avg_sub, avg_mel), avg_suz)
+
+
+plot_steady <- ggplot(data=merged_df, aes(x=species, y=merged_df$`avg spike rate at steady state`, fill = species)) +
+  ylim(0, 400)+ 
+  ylab("Average spike rate at steady state (spikes/ms)") +
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  geom_jitter(size=3, alpha=1, shape=21,position=position_jitter(0.35), show.legend = FALSE)+
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean,geom='point', color="black") + 
+  geom_line(stat="summary", fun.y="mean", aes(group=merged_df$species)) +
+  theme_ruta_ephys() +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/wildtype supplement/boxplot_steady_state.pdf",plot_steady,  base_width = 3, base_height= 2.5)
+
+
+```
+
+```{r}
+
+two_species <- rbind(merged_df[merged_df$species == "D. suzukii", ], merged_df[merged_df$species == "D. melanogaster", ])
+two_new_species <- rbind(merged_df[merged_df$species == "D. subpulchrella", ], merged_df[merged_df$species == "D. melanogaster", ])
+two_newer_species <- rbind(merged_df[merged_df$species == "D. subpulchrella", ], merged_df[merged_df$species == "D. suzukii", ])
+
+```
+
+
+
+```{r}
+kruskal.test(merged_df$`avg spike rate at steady state` ~ as.factor(merged_df$species))
+pairwise.wilcox.test(merged_df$`avg spike rate at steady state`, as.factor(merged_df$species), correct=FALSE, p.adjust.method = "holm")
+
+```
+
+#avg at onset max
+```{r warning = FALSE}
+avg_sub_max <- as.data.frame(colMeans(allpsth_sub_all[3000:3100,]))
+avg_mel_max <- as.data.frame(colMeans(allpsth_mel_all[3000:3100,]))
+avg_suz_max <- as.data.frame(colMeans(allpsth_suz_all[3000:3100,]))
+
+avg_sub_max <- tibble::rownames_to_column(avg_sub_max, "row_names")
+avg_suz_max <- tibble::rownames_to_column(avg_suz_max, "row_names")
+avg_mel_max <- tibble::rownames_to_column(avg_mel_max, "row_names")
+
+colnames(avg_sub_max) <- c("replicates", "avg spike rate at max") #ask Mary for name of this region 
+colnames(avg_suz_max) <- c("replicates", "avg spike rate at max") #ask Mary for name of this region 
+colnames(avg_mel_max) <- c("replicates", "avg spike rate at max") #ask Mary for name of this region 
+
+avg_sub_max$species <- "D. subpulchrella"
+avg_mel_max$species <- "D. melanogaster"
+avg_suz_max$species <- "D. suzukii"
+
+merged_df = rbind(rbind(avg_sub_max, avg_mel_max), avg_suz_max)
+
+
+plot_avg_max <- ggplot(data=merged_df, aes(x=species, y=merged_df$`avg spike rate at max`,  fill = species)) + ylim(0, 650)  +
+  ylab("Average spike rate at onset (spikes/ms)") +
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  geom_jitter(size=3, alpha=1, shape=21,position=position_jitter(0.25), show.legend = FALSE)+
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean,geom='point', color="black") + 
+  geom_line(stat="summary", fun.y="mean", aes(group=merged_df$species)) +
+  theme_ruta() +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/boxplot_avg_max.pdf",plot_avg_max,  base_width = 3.5, base_height= 2.5)
+#ggsave("sr_onset_9_28.svg", width = 7, height = 7, units = "cm")
+```
+
+
+```{r}
+kruskal.test(merged_df$`avg spike rate at ma` ~ as.factor(merged_df$species))
+pairwise.wilcox.test(merged_df$`avg spike rate at ma`, as.factor(merged_df$species), correct=FALSE, p.adjust.method = "holm")
+
+aov(merged_df$`avg spike rate at ma` ~ as.factor(merged_df$species)) %>% TukeyHSD()
+```
+
+```{r}
+
+#apply(allpsth_sub,2,min)
+maxpsth_sub <- as.data.frame(apply(allpsth_sub,2,max))
+maxpsth_sub <- tibble::rownames_to_column(maxpsth_sub, "row_names")
+colnames(maxpsth_sub) <- c("replicates", "max spike rate")
+maxpsth_sub$species <- "D. subpulchrella"
+
+
+
+maxpsth_mel <- as.data.frame(apply(allpsth_mel,2,max))
+maxpsth_mel <- tibble::rownames_to_column(maxpsth_mel, "row_names")
+colnames(maxpsth_mel) <- c("replicates", "max spike rate")
+maxpsth_mel$species <- "D. melanogaster"
+
+maxpsth_suz <- as.data.frame(apply(allpsth_suz,2,max))
+maxpsth_suz <- tibble::rownames_to_column(maxpsth_suz, "row_names")
+colnames(maxpsth_suz) <- c("replicates", "max spike rate")
+maxpsth_suz$species <- "D. suzukii"
+
+merged_df = rbind(rbind(maxpsth_suz, maxpsth_mel), maxpsth_sub)
+
+```
+
+```{r}
+plot_max <- ggplot(data=merged_df, aes(x=species, y=merged_df$`max spike rate`,fill = species)) +ylim(0, 650) + ylab("Maximum spike at onset (spikes/s)")+
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  geom_jitter(size=3, alpha=1, shape=21,position=position_jitter(0.25), show.legend = FALSE)+
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean,geom='point', color="black") + 
+  geom_line(stat="summary", fun.y="mean", aes(group=merged_df$species)) +
+  theme_ruta_ephys() +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/wildtype supplement/boxplot_max.pdf",plot_max,  base_width = 3, base_height= 2.5)
+
+
+#ggsave("newmaximum_sr_onset_9_28.svg", width = 7, height = 7, units = "cm")
+```
+
+```{r}
+#Significant against groups
+kruskal.test(merged_df$`max spike rate` ~ as.factor(merged_df$species))
+pairwise.wilcox.test(merged_df$`max spike rate`, as.factor(merged_df$species), correct=FALSE, p.adjust.method = "holm")
+
+#aov(merged_df$`max spike rate` ~ as.factor(merged_df$species)) %>% TukeyHSD()
+```

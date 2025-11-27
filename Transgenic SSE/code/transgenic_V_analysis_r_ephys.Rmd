@@ -1,0 +1,387 @@
+---
+title: "transgenic ephys V"
+
+author: "Alice Gadau"
+date: "1/24/2024"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(dplyr)
+library("ggplot2")
+library(RColorBrewer)
+library("cowplot")
+
+```
+
+#path: /Users/alice/Documents/TRP_cont_project/Ephys_transgenic/summary_files_Final_1_18_24/sortedORN/replicate_sorted"
+#path on new computer: /Users/alice/Documents/Paper 2024/Ephys/code or /Users/alice/Documents/Paper 2024/Ephys/data
+```{r}
+theme_ruta_ephys <- function(){ 
+    theme_bw() %+replace%    #replace elements we want to change
+    
+    theme(
+      #grid elements
+      panel.border= element_blank())+theme(plot.background = element_blank(),
+        legend.position="none",
+        axis.title.x = element_blank(),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.line.y = element_line(size = 0.5), 
+        axis.text.x = element_blank(),axis.ticks.x=element_blank(),axis.text.y = element_text(face="plain", color="black", size=12, angle=0))
+ 
+}
+
+```
+
+A, B, C, D, E, F, G, H, 
+I, A,
+Order:
+    A           B           C       D           E           F       G           H           I
+c("#000000", "#0099CC", "#ffd41a","#ffc11a","#FFAE1A", "#B0E2FF", "#7D7D6D", "#63B8FF", "#666669")
+New order:
+              #A        #B        #C          #D       #E         #F          #G        #H        #I
+palette3 = c("#762A83","#DD3497","#A6DBA0", "#5AAE61","#1B7837","#FA9FB5", "#C2A5CF","#AE017E", "#9970AB")
+
+```{r warning=FALSE}
+               # A        B            C           D         E           F         G         H           I     
+palette3 = c("#c51b8a","#9970AB", "#A6DBA0", "#5AAE61","#1B7837", "#756bb1", "#eD3497","#8856a7", "#AE017E" )
+plot <- read.csv("../data/allV_I", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>%
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#AE017E") + 
+  xlim(5000,60000) + 
+  ylim(-16,3) +
+  theme_ruta_ephys() + 
+  ylab("mV") + 
+  theme(aspect.ratio=1)
+#save_plot("../figures/transgenic_v/I_V.pdf",plot,  base_width = 2.5, base_height= 2.5)
+
+```
+#average of all 
+```{r}
+I <- read.csv("../data/allV_I", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgI = avg, timeI = time) 
+A <- read.csv("../data/allV_A", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgA = avg, timeA = time) 
+B <- read.csv("../data/allV_B", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgB = avg, timeB = time) 
+C <- read.csv("../data/allV_C", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgC = avg, timeC = time) 
+D <- read.csv("../data/allV_D", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgD = avg, timeD = time) 
+E <- read.csv("../data/allV_E", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgE = avg, timeE = time) 
+Ff <- read.csv("../data/allV_F", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgF = avg, timeF = time) 
+G <- read.csv("../data/allV_G", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgG = avg, timeG = time) 
+H <- read.csv("../data/allV_H", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgH = avg, timeH = time) 
+
+I <- read.csv("../data/allV_I", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:90000) %>% 
+  slice_sample(n = 50000, replace = FALSE) %>% 
+  select(avgI = avg, timeI = time) 
+
+               # A        B            C           D         E           F         G         H           I     
+palette3 = c("#c51b8a","#9970AB", "#A6DBA0", "#5AAE61","#1B7837", "#756bb1", "#eD3497","#8856a7", "#AE017E" )
+avgplot <- cbind(cbind(cbind(cbind(cbind(cbind(cbind(cbind(A, B), C), D), E), Ff),  G), H), I) %>%
+  ggplot() +
+  geom_line(aes(x = timeA, y = avgA),  size=1.0, color = "#c51b8a") +
+  geom_line(aes(x = timeB, y = avgB),  size=1.0, color = "#9970AB") +
+  geom_line(aes(x = timeD, y = avgD),  size=1.0, color = "#5AAE61") +
+  geom_line(aes(x = timeF, y = avgF),  size=1.0, color = "#756bb1") +
+  geom_line(aes(x = timeG, y = avgG),  size=1.0, color = "#eD3497") +
+  geom_line(aes(x = timeH, y = avgH),  size=1.0, color = "#8856a7") +
+  geom_line(aes(x = timeI, y = avgI),  size=1.0, color = "#AE017E") +
+  geom_line(aes(x = timeE, y = avgE),  size=1.0, color = "#1B7837") +
+  geom_line(aes(x = timeC, y = avgC),  size=1.0, color = "#A6DBA0") 
+ 
+ # xlim(10000,80000) +
+avgplot +  coord_cartesian(xlim = c(20400,21300)) + #xlim = c(22000,25000)
+  ylim(-16,3) +
+#  theme_ruta_ephys() + 
+  ylab("mV") + 
+  theme(aspect.ratio=1)
+avgplot
+
+avgplot +
+  xlim(21500,35000) + 
+  ylim(-16,3) +
+  theme_ruta_ephys() + 
+  ylab("mV") + 
+  theme(aspect.ratio=1)
+```
+
+
+
+```{r}
+V <- list()
+conditions <- c("A", "B", "C", "D", "E", "F", "G", "H", "I")
+V[[conditions[1]]] <- "../data/allV_A"
+V[[conditions[2]]] <- "../data/allV_B"
+V[[conditions[3]]] <- "../data/allV_C"
+V[[conditions[4]]] <- "../data/allV_D"
+V[[conditions[5]]] <- "../data/allV_E"
+V[[conditions[6]]] <- "../data/allV_F"
+V[[conditions[7]]] <- "../data/allV_G"
+V[[conditions[8]]] <- "../data/allV_H"
+V[[conditions[9]]] <- "../data/allV_I"
+
+
+V_data <- list()
+
+for (c in 1:length(V)){
+  
+V_data[[c]] <- read.csv(file = V[[c]], stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:90000)  %>% 
+  mutate(genotype = conditions[[c]])
+
+}
+
+
+V_average <- list()
+for (i in 1:length(V_data)) {
+  V_average[[i]] <- as.data.frame(colMeans(V_data[[i]][20400:21300,1:10]))
+  colnames(V_average[[i]]) <- "mean"
+  V_average[[i]]$genotype <- V_data[[i]]$genotype[1:10]
+}
+
+#palette2 = c("#FEB24C", "#E31A1C", "#BD0026", "#E7D4E8", "#F768A1", "#DD3497", "#AE017E", "#7A0177", "#49006A")
+              #A            I          G        B           F         H         C           D           E
+#palette3 = c("#762A83", "#9970AB", "#C2A5CF", "#DD3497", "#FA9FB5", "#AE017E", "#A6DBA0", "#5AAE61", "#1B7837")
+              #A        #B        #C          #D       #E         #F          #G        #H        #I
+#palette3 = c("#762A83","#DD3497","#A6DBA0", "#5AAE61","#1B7837","#FA9FB5", "#C2A5CF","#AE017E", "#9970AB")
+
+#palette1 = c("#000000", "#0099CC", "#ffd41a","#ffc11a","#FFAE1A", "#B0E2FF", "#7D7D6D", "#63B8FF", "#666669")
+#brewer.pal(n = 9, name = "PRGn")
+
+
+plot_box <- do.call(rbind, V_average) %>% 
+  ggplot(aes(x = factor(genotype, levels = c("I", "G", "A", "B", "F", "H","E", "D", "C")), y=mean,fill = genotype)) +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.2),show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+ scale_fill_manual(values =  palette3) +
+  theme_classic() +
+  theme(#axis.text.x = element_blank(),
+  axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0),
+ # axis.title.x = element_blank(),
+  axis.title.y = element_blank()) #+
+  #theme(aspect.ratio=1)
+save_plot("../figures/transgenic_v/boxplot_V_transgenic_average.pdf",plot_box,  base_width = 6, base_height= 4)
+#ggsave("V_average_during_odor_delivery_SE.jpg", height = 4.9, width = 7.93, units = "in")
+```
+#v slope 
+```{r}
+V_slope <- list()
+
+# Loop through each data frame in the list
+for (i in 1:length(V_data)) {
+  
+  # Determine the number of columns in the current data frame
+  num_cols <- ncol(V_data[[i]])
+  
+  # Select columns based on the number of columns
+  if (num_cols == 13) {
+    selected_cols <- 1:10
+  } else {
+    selected_cols <- 1:9
+  }
+  
+  # Subset the data frame to the desired rows and selected columns
+  df_subset <- data.frame(
+    slope_setup = (V_data[[i]][20400:21300, selected_cols]), #20400:21300
+    time = V_data[[i]][20400:21300, ]$time,
+    genotype = V_data[[i]]$genotype[1]
+  )
+  
+  # Create a data frame to store the slope for each column
+  slope_df <- data.frame(
+    column = character(),
+    slope = numeric(),
+    genotype = character(),
+    stringsAsFactors = FALSE
+  )
+  
+  # Loop through each column and calculate the slope
+  for (j in 1:length(selected_cols)) {
+    # Fit linear regression
+    lm_result <- lm(df_subset[, j] ~ c(1:901))#df_subset$time)
+    # Extract slope coefficient
+    slope <- coef(lm_result)[[2]]
+    # Store slope in the data frame
+    slope_df <- rbind(slope_df, data.frame(column = names(df_subset)[j], slope = slope))
+  }
+  
+  # Assign genotype value once for each column
+  slope_df$genotype <- rep(df_subset$genotype[1])
+  
+  # Store the slope data frame in the list
+  V_slope[[i]] <- slope_df
+}
+
+
+plot_box_transgenic_slope <- do.call(rbind, V_slope) %>% 
+  ggplot(aes(x = factor(genotype, levels = c( "I", "G", "A", "B", "F", "H","E", "D", "C")), y=slope, fill= genotype))+
+  geom_jitter(size=3, shape=21,position=position_jitter(0.18), show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black")+
+  scale_color_manual(values =  palette3) +
+  scale_fill_manual(values =  palette3) +
+  theme_classic() +
+  theme(#axis.text.x = element_blank(),
+  axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0),
+  axis.title.x = element_blank(),
+  axis.title.y = element_blank(),legend.position = "none"     ) +
+  theme(aspect.ratio=1)
+save_plot("../figures/transgenic_v/plot_box_transgenic_slope.pdf", plot_box_transgenic_slope, base_width = 6, base_height= 4)
+```
+
+
+```{r}
+
+
+#average
+df_max <- do.call(rbind, V_average) 
+  
+code <- matrix("", nrow=9, ncol=2)
+
+rownames(code) <- c("A", "B", "C", "D", "E", "F", "G", "H", "I")
+colnames(code) <- c("UAS", "GAL4")
+code["A", ] <- c("SUZ", "SUZ")
+code["B", ] <- c("SUB", "SUB")
+code["C", ] <- c("MEL", "SUZ")
+code["D", ] <- c("MEL", "MEL")
+code["E", ] <- c("MEL", "SUB")
+code["F", ] <- c("SUB", "MEL")
+code["G", ] <- c("SUZ", "MEL")
+code["H", ] <- c("SUB", "SUZ")
+code["I", ] <- c("SUZ", "SUB")
+
+df1 <- unlist(lapply(df_max[,"genotype"], function(x) code[x,"UAS"]))
+df2 <- unlist(lapply(df_max[,"genotype"], function(x) code[x,"GAL4"]))
+
+df_maxi <- cbind(df_max[,1:2], as.factor(df1), as.factor(df2))
+colnames(df_maxi) <- c("max", "genotype", "UAS", "GAL4")
+
+
+aov(df_maxi$max ~ as.factor(df_maxi$UAS)) %>% TukeyHSD()
+aov(df_maxi$max ~ as.factor(df_maxi$GAL4)) %>% TukeyHSD()
+
+#slope 
+df_slope_stat <- do.call(rbind, V_slope) %>% select(slope, genotype)
+df3 <- unlist(lapply(df_slope_stat[,"genotype"], function(x) code[x,"UAS"]))
+df4 <- unlist(lapply(df_slope_stat[,"genotype"], function(x) code[x,"GAL4"]))
+
+df_slope_stats <- cbind(df_slope_stat[,1:2], as.factor(df3), as.factor(df4))
+colnames(df_slope_stats) <- c("slope", "genotype", "UAS", "GAL4")
+
+
+aov(df_slope_stats$slope ~ as.factor(df_slope_stats$UAS)) %>% TukeyHSD()
+aov(df_slope_stats$slope ~ as.factor(df_slope_stats$GAL4)) %>% TukeyHSD()
+
+
+summary(lm(slope ~ UAS, data=df_slope_stats))
+summary(lm(slope ~ GAL4, data=df_slope_stats))
+
+df_slope_stats
+
+kruskal.test(df_slope_stats$slope ~ as.factor(df_slope_stats$UAS))
+pairwise.wilcox.test(df_slope_stats$slope, as.factor(df_slope_stats$UAS), correct=FALSE, p.adjust.method = "holm")
+
+kruskal.test(df_slope_stats$slope ~ as.factor(df_slope_stats$GAL4))
+pairwise.wilcox.test(df_slope_stats$slope, as.factor(df_slope_stats$GAL4), correct=FALSE, p.adjust.method = "holm")
+
+```
+
+get ratio of G/F and A/H and I:B
+
+G:F = -5.284610/-2.215519	 =  2.38527 (mel>suz & Mel>sub)
+A:H = -5.008808/-3.422257	 =  1.463598(Suz>suz & Suz>sub)
+AVG OF G:F AND A:H ratio = 1.924434 ** multiply sub>suz by 1.92
+
+
+#heatmap slope
+```{r}
+mean_slope <- df_slope_stats %>%
+  group_by(genotype) %>%
+  summarise(avg_slope = mean(slope, na.rm = TRUE)) 
+
+heatmap <- merge(mean_slope, df_slope_stats %>% select(genotype, UAS, GAL4) %>% unique(), by = "genotype", all.x = TRUE)
+#heatmap_ratio <- 
+  heatmap %>% mutate(max_update = max_mean) 
+
+#heatmap_ratio$max_update[9] <- heatmap_ratio[heatmap_ratio$genotype == "I", ]$max_update * 1.92
+```
+
+
+```{r}
+library(viridis)
+library(RColorBrewer)
+#YlGn
+#palette <- brewer.pal(9, "Purples")[2:7]
+palette_viri <- viridis(256, option = "plasma", direction = -1)[15:240]
+heatmap_plot <- 
+  ggplot(heatmap, aes(x = GAL4, y = UAS, fill = abs(avg_slope))) +
+  geom_tile() +
+  #scale_fill_gradient(high = "#990000", low = "#ffd41a") +
+ # scale_fill_viridis(option="rocket", direction = -1) +
+  scale_fill_gradientn(colors = palette_viri)+
+  geom_tile() +
+  labs(x = "cis-regulatory",
+       y = "CDS") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0)) +
+  theme(aspect.ratio=1)
+save_plot("../figures/transgenic_v/heatmap_average_min_transgenic_V.pdf",heatmap_plot,  base_width = 4, base_height= 4)
+```
+
+

@@ -1,0 +1,414 @@
+---
+title: "Correcting the PSTH values for the heterozygous fly"
+author: "Alice"
+date: "2024-03-29"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r warning=FALSE}
+library("dplyr")
+library("ggplot2")
+library(cowplot)
+```
+
+#read in data and calculate mean across replicate samples 
+```{r}
+
+PSTH <- list()
+conditions <- c("A", "B", "C", "D", "E", "F", "G", "H", "I", "I_estimated", "B_estimated")
+PSTH[[conditions[1]]] <- "../data/allpsth_A" #suz-uas
+PSTH[[conditions[2]]] <- "../data/allpsth_B" #sub-uas
+PSTH[[conditions[3]]] <- "../data/allpsth_C" #mel-uas
+PSTH[[conditions[4]]] <- "../data/allpsth_D" #mel-uas
+PSTH[[conditions[5]]] <- "../data/allpsth_E" #mel-UAS
+PSTH[[conditions[6]]] <- "../data/allpsth_F" #sub-UAS
+PSTH[[conditions[7]]] <- "../data/allpsth_G" #suz-UAS
+PSTH[[conditions[8]]] <- "../data/allpsth_H" #sub-UAS
+PSTH[[conditions[9]]] <- "../data/allpsth_I" #suz-UAS
+PSTH[[conditions[10]]] <- "../data/allpsth_I" #suz-UAS
+PSTH[[conditions[11]]] <- "../data/allpsth_B" #sub-UAS
+
+PSTH_data <- list()
+
+for (c in 1:length(PSTH)){
+  
+PSTH_data[[c]] <- read.csv(file = PSTH[[c]], stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% mutate(genotype = conditions[[c]])
+
+}
+```
+
+#take the mean across onset range 
+```{r}
+
+               # A        B         B-2       C           D         E           F         G         H           I         I_2     
+palette3 = c("#c51b8a","#9970AB","#bcbddc", "#A6DBA0", "#5AAE61","#1B7837", "#756bb1", "#eD3497","#8856a7", "#AE017E" , "#FA9FB5")
+list_average <- list()
+
+for (i in 1:length(PSTH_data)) {
+  list_average[[i]] <- as.data.frame(colMeans(PSTH_data[[i]][2080:2100,1:10]))
+  colnames(list_average[[i]]) <- "mean"
+  list_average[[i]]$genotype <- PSTH_data[[i]]$genotype[1:10]
+}
+
+```
+
+```{r}
+mean_proportion = function(vector1, vector2){
+  # Generate all possible combinations of the two vectors
+  combinations <- expand.grid(vector1, vector2)
+  # Calculate the proportion of each combination
+  combinations$proportion <- with(combinations, Var1 / Var2)
+  # take mean of the proportions
+  means <- mean(combinations$proportion)
+  return(means)
+}
+#1st creates a matrix with all possible combinations of G to F. 2nd calculates the proportion of each combination. 3rd average these proportions. then do the same with all other comparisons. take the mean of each comparison
+GF = mean_proportion(list_average[[7]]$mean,list_average[[6]]$mean) 
+AH = mean_proportion(list_average[[1]]$mean,list_average[[8]]$mean)
+factor1 = mean(GF, AH)
+
+GD = mean_proportion(list_average[[7]]$mean,list_average[[4]]$mean)
+AC = mean_proportion(list_average[[1]]$mean,list_average[[3]]$mean)
+factor2 = mean(GD,AC)
+
+
+set.seed(123)
+## B
+B = sample(list_average[[2]]$mean ,5, replace = FALSE)  * factor1
+## E
+E = sample(list_average[[5]]$mean ,5, replace = FALSE)  * factor2
+
+I = c(B, E)
+print(I)
+
+list_average[[10]]$mean = I
+```
+#testing model on known values
+```{r}
+FD = mean_proportion(list_average[[6]]$mean,list_average[[4]]$mean)
+HC = mean_proportion(list_average[[8]]$mean,list_average[[3]]$mean)
+factor3 = mean(FD, HC)
+
+list_average[[11]]$mean <- list_average[[5]]$mean * factor3
+
+```
+
+
+```{r}
+code <- matrix("", nrow=11, ncol=2)
+
+rownames(code) <- c("A", "B", "B_estimated", "C", "D", "E", "F", "G", "H", "I", "I_estimated")
+colnames(code) <- c("UAS", "GAL4")
+code["A", ] <- c("SUZ", "SUZ")
+code["B", ] <- c("SUB", "SUB")
+code["B_estimated", ] <- c("SUB", "SUB")
+code["C", ] <- c("MEL", "SUZ")
+code["D", ] <- c("MEL", "MEL")
+code["E", ] <- c("MEL", "SUB")
+code["F", ] <- c("SUB", "MEL")
+code["G", ] <- c("SUZ", "MEL")
+code["H", ] <- c("SUB", "SUZ")
+code["I", ] <- c("SUZ", "SUB")
+code["I_estimated", ] <- c("SUZ", "SUB")
+
+df_max <- do.call(rbind, list_average)
+
+df1 <- unlist(lapply(df_max[,"genotype"], function(x) code[x,"UAS"]))
+df2 <- unlist(lapply(df_max[,"genotype"], function(x) code[x,"GAL4"]))
+df_with_estimates <- cbind(df_max[,1:2], as.factor(df1), as.factor(df2))
+colnames(df_with_estimates) <- c("mean", "genotype", "UAS", "GAL4")
+
+#write.csv(df_with_estimates,"./data_frame_PSTH_with_estimates.csv")
+
+```
+#graph with estimates to left
+```{r}
+
+avg_max_plot <- df_with_estimates %>%
+  ggplot(aes(x = factor(genotype, levels = c("I_estimated", "B_estimated", "I", "G", "A", "B", "F", "H","E", "D", "C")), 
+             y = mean, 
+             fill = genotype)) +
+  scale_fill_manual(values = palette3) +
+  geom_jitter(size = 3, shape = 21, position = position_jitter(0.19), show.legend = FALSE) + 
+  stat_summary(fun.data = mean_se, fun.args = list(mult = 1), geom = "errorbar", color = "black", width = 0.2) +
+  stat_summary(fun.y = mean, geom = "point", color = "black") +
+  theme_classic() +
+  theme(
+    axis.text = element_text(size = 12),
+    axis.text.y = element_text(color = "black", size = 12, angle = 0),
+    # axis.text.x = element_blank(),
+    axis.title.x = element_blank(),
+    axis.title.y = element_blank(),
+    aspect.ratio = .8,
+    legend.position = "none"     
+  )
+
+               # A        B         C           D         E           F         G         H           I      
+palette4 = c("#c51b8a","#9970AB", "#A6DBA0", "#5AAE61","#1B7837", "#756bb1", "#eD3497","#8856a7", "#AE017E")
+avg_minus_max_plot <- df_with_estimates %>%
+  filter(!genotype %in% c("I_estimated", "B_estimated")) %>% 
+  ggplot(aes(x = factor(genotype, 
+                        levels = c("I", "G", "A", "B", "F", "H", "E", "D", "C")),
+             y = mean, 
+             fill = genotype)) +
+  scale_fill_manual(values = palette4) +
+  geom_jitter(size = 3, shape = 21, position = position_jitter(0.19), show.legend = FALSE) +
+  stat_summary(fun.data = mean_se, fun.args = list(mult = 1),
+               geom = "errorbar", color = "black", width = 0.2) +
+  stat_summary(fun = mean, geom = "point", color = "black") +
+  theme_classic() +
+  theme(
+    axis.text = element_text(size = 12),
+    axis.text.y = element_text(color = "black", size = 12, angle = 0),
+    # axis.text.x = element_blank(),
+    axis.title.x = element_blank(),
+    axis.title.y = element_blank(),
+    aspect.ratio = .8,
+    legend.position = "none"     
+  )
+
+
+#save_plot("../figures/transgenic_psth/boxplot_average_at_max_transgenic.pdf",avg_max_plot, base_width = 6, base_height= 4)
+save_plot("../figures/transgenic_psth/boxplot_average_at_max_transgenic_minus.pdf",avg_minus_max_plot, base_width = 6, base_height= 4)
+```
+#Wilcoxon rank sum test for estimated b and b with bonferroni correction
+```{r}
+
+df_B <- df_with_estimates %>% 
+  select(mean, genotype) %>%
+  filter(genotype == "B" | genotype == "B_estimated")
+pairwise.wilcox.test(df_B$mean, as.factor(df_B$genotype), correct=FALSE, p.adjust.method = "holm")
+
+```
+
+#heat map
+```{r}
+df_with_estimates_max <- df_with_estimates %>%
+  filter(genotype %in% c("A", "B", "C", "D", "E", "F", "G", "H", "I_estimated")) 
+
+code <- matrix("", nrow=9, ncol=2)
+
+rownames(code) <- c("A", "B", "C", "D", "E", "F", "G", "H", "I_estimated")
+colnames(code) <- c("UAS", "GAL4")
+code["A", ] <- c("SUZ", "SUZ")
+code["B", ] <- c("SUB", "SUB")
+code["C", ] <- c("MEL", "SUZ")
+code["D", ] <- c("MEL", "MEL")
+code["E", ] <- c("MEL", "SUB")
+code["F", ] <- c("SUB", "MEL")
+code["G", ] <- c("SUZ", "MEL")
+code["H", ] <- c("SUB", "SUZ")
+code["I_estimated", ] <- c("SUZ", "SUB")
+
+df1 <- unlist(lapply(df_with_estimates_max[,"genotype"], function(x) code[x,"UAS"]))
+df2 <- unlist(lapply(df_with_estimates_max[,"genotype"], function(x) code[x,"GAL4"]))
+
+df_max <- cbind(df_with_estimates_max[,1:2], as.factor(df1), as.factor(df2))
+colnames(df_max) <- c("max", "genotype", "UAS", "GAL4")
+
+
+mean_max <- df_max %>%
+  group_by(genotype) %>%
+  summarise(max_mean = mean(max, na.rm = TRUE)) 
+
+heatmap <- merge(mean_max, df_max %>% select(genotype, UAS, GAL4) %>% unique(), by = "genotype", all.x = TRUE)
+heatmap_ratio <- 
+  heatmap %>% mutate(max_update = max_mean) 
+```
+
+```{r}
+library(viridis)
+library(RColorBrewer)
+library(cowplot)
+#YlGn
+#palette <- brewer.pal(9, "Purples")[2:7]
+
+palette_viri <- viridis(400, option = "plasma", direction = -1)[25:400]
+scale_fill_gradientn(
+  colors = palette_viri,
+  limits = c(0, 377)  # Set the same min and max for both heatmaps
+)
+heatmap_plot <- 
+  ggplot(heatmap, aes(x = GAL4, y = UAS, fill = max_mean)) +
+  geom_tile() +
+  scale_fill_gradientn(colors = palette_viri) +
+  geom_tile() +
+  labs(x = "GAL4",
+       y = "UAS") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0)) +
+  theme(aspect.ratio=1)
+
+#save_plot("../figures/transgenic_psth/heatmap_max_transgenic_with_estimate.pdf",heatmap_plot,  base_width = 4, base_height= 4)
+```
+#heatmap with og heterozygote: 
+
+```{r}
+df_with_og_max <- df_with_estimates %>%
+  filter(genotype %in% c("A", "B", "C", "D", "E", "F", "G", "H", "I")) 
+
+code <- matrix("", nrow=9, ncol=2)
+
+rownames(code) <- c("A", "B", "C", "D", "E", "F", "G", "H", "I")
+colnames(code) <- c("UAS", "GAL4")
+code["A", ] <- c("SUZ", "SUZ")
+code["B", ] <- c("SUB", "SUB")
+code["C", ] <- c("MEL", "SUZ")
+code["D", ] <- c("MEL", "MEL")
+code["E", ] <- c("MEL", "SUB")
+code["F", ] <- c("SUB", "MEL")
+code["G", ] <- c("SUZ", "MEL")
+code["H", ] <- c("SUB", "SUZ")
+code["I", ] <- c("SUZ", "SUB")
+
+df1 <- unlist(lapply(df_with_og_max[,"genotype"], function(x) code[x,"UAS"]))
+df2 <- unlist(lapply(df_with_og_max[,"genotype"], function(x) code[x,"GAL4"]))
+
+df_max_og <- cbind(df_with_og_max[,1:2], as.factor(df1), as.factor(df2))
+colnames(df_max_og) <- c("max", "genotype", "UAS", "GAL4")
+
+
+mean_max_og <- df_max_og %>%
+  group_by(genotype) %>%
+  summarise(max_mean = mean(max, na.rm = TRUE)) 
+
+heatmap_og <- merge(mean_max_og, df_max_og %>% select(genotype, UAS, GAL4) %>% unique(), by = "genotype", all.x = TRUE)
+
+palette_viri <- viridis(400, option = "plasma", direction = -1)[25:400]
+scale_fill_gradientn(
+  colors = palette_viri,
+  limits = c(0, 377)  # Set the same min and max for both heatmaps
+)
+
+ dummy <- data.frame(genotype = NA, GAL4 = NA, UAS = NA, max_mean = 377.8603)
+heatmap_og2 <- rbind(heatmap_og, dummy)
+
+heatmap_plot_2 <- ggplot(heatmap_og2, aes(x = GAL4, y = UAS, fill = max_mean)) +
+  geom_tile(na.rm = TRUE) +
+  scale_fill_gradientn(colors = palette_viri) +
+  labs(x = "GAL4", y = "UAS") +
+  theme_classic() +
+  theme(
+    axis.text = element_text(size = 12),
+    axis.text.y = element_text(face = "plain", color = "black", size = 12),
+    aspect.ratio = 1
+  )
+#save_plot("../figures/transgenic_psth/heatmap_max_transgenic_without_estimate.pdf",heatmap_plot_2,  base_width = 4, base_height= 4)
+```
+
+
+
+```{r}
+df_max <- do.call(rbind, list_average) #list_max
+mean_by_genotype <- df_max %>%
+  filter(genotype %in% c("A", "B", "C", "D", "E", "F", "G", "H", "I"))
+
+# View the filtered data 
+aov(mean_by_genotype$mean ~ as.factor(mean_by_genotype$genotype)) %>% TukeyHSD()
+
+
+```
+
+
+```{r}
+
+code <- matrix("", nrow=11, ncol=2)
+
+rownames(code) <- c("A", "B","B_estimated", "C", "D", "E", "F", "G", "H", "I", "I_estimated")
+colnames(code) <- c("UAS", "GAL4")
+code["A", ] <- c("SUZ", "SUZ")
+code["B", ] <- c("SUB", "SUB")
+code["B_estimated", ] <- c("SUB", "SUB")
+code["C", ] <- c("MEL", "SUZ")
+code["D", ] <- c("MEL", "MEL")
+code["E", ] <- c("MEL", "SUB")
+code["F", ] <- c("SUB", "MEL")
+code["G", ] <- c("SUZ", "MEL")
+code["H", ] <- c("SUB", "SUZ")
+code["I", ] <- c("SUZ", "SUB")
+code["I_estimated", ] <- c("SUZ", "SUB")
+
+
+df1 <- unlist(lapply(df_max[,"genotype"], function(x) code[x,"UAS"]))
+df2 <- unlist(lapply(df_max[,"genotype"], function(x) code[x,"GAL4"]))
+
+df_max <- cbind(df_max[,1:2], as.factor(df1), as.factor(df2))
+colnames(df_max) <- c("max", "genotype", "UAS", "GAL4")
+
+stats <- df_max %>% filter(genotype %in% c("A", "B", "C", "D", "E", "F", "G", "H", "I_estimated"))
+
+aov(stats$max ~ as.factor(stats$UAS)) %>% TukeyHSD()
+aov(stats$max ~ as.factor(stats$GAL4)) %>% TukeyHSD()
+
+summary(lm(max ~ UAS, data=stats))
+summary(lm(max ~ GAL4, data=stats))
+
+
+kruskal.test(stats$max ~ as.factor(stats$GAL4))
+pairwise.wilcox.test(stats$max, as.factor(stats$GAL4), correct=FALSE, p.adjust.method = "holm")
+
+kruskal.test(stats$max ~ as.factor(stats$UAS))
+pairwise.wilcox.test(stats$max, stats$UAS, p.adjust.method = "holm")
+```
+
+```{r}
+#Check for Cis without estimates 
+df_cis_no_IGA <- df_max %>%
+  filter(genotype != "B_estimated" & genotype != "I_estimated" & genotype != "I" & genotype != "A" & genotype != "G")
+
+pairwise.wilcox.test(df_cis_no_IGA$max, df_cis_no_IGA$GAL4, p.adjust.method = "holm")
+summary(lm(max ~ UAS, data=df_cis_no_IGA))
+summary(lm(max ~ GAL4, data=df_cis_no_IGA))
+
+aov(df_cis_no_IGA$max ~ as.factor(df_cis_no_IGA$UAS)) %>% TukeyHSD()
+aov(df_cis_no_IGA$max ~ as.factor(df_cis_no_IGA$GAL4)) %>% TukeyHSD()
+
+#Check for UAS without IBE
+df_cis_no_IGA <- df_max %>%
+  filter(genotype != "B_estimated" & genotype != "I_estimated" & genotype != "I" & genotype != "B" & genotype != "E")
+summary(lm(max ~ UAS, data=df_cis_no_IGA))
+summary(lm(max ~ GAL4, data=df_cis_no_IGA))
+
+```
+
+#pairwise all groups:
+```{r}
+library(multcompView)
+
+
+# Load packages
+library(dplyr)
+library(multcompView)
+
+
+# 1. Fit ANOVA
+df_filtered <- df_max %>% 
+  filter(genotype %in% c("A","B","C","D","E","F","G","H","I"))
+
+
+# 2. Fit ANOVA
+model <- aov(max ~ genotype, data = df_filtered)
+
+# 3. Tukey pairwise comparisons
+tukey <- TukeyHSD(model, "genotype", conf.level = 0.95)
+
+# 4. Extract compact letter display
+letters <- multcompView::multcompLetters4(model, tukey)
+
+# 5. Summarize means and add letters
+summary_table <- df_filtered %>%
+  group_by(genotype) %>%
+  summarise(mean_value = mean(mean), .groups = "drop") %>%
+  mutate(group = letters$genotype[genotype])
+
+
+
+```
+

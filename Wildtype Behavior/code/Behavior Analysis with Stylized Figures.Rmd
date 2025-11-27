@@ -1,0 +1,331 @@
+---
+title: "Behavior Analysis with Stylized Figures"
+author: "Alice Gadau"
+date: "9/7/2022"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, error=FALSE, message=FALSE}
+library("ggplot2")
+library(tidyverse)
+library("gapminder")
+library(tidyverse)
+library(scales) 
+library("viridis")  
+library("ggthemes")
+library("svglite")
+library("cowplot")
+
+palette7 <- c("#FFAE1A","#0099CC","#000000")
+```
+
+```{r}
+theme_ruta <- function(){ 
+   # font <- "Arial"   #assign font family up front
+    
+    theme_bw() %+replace%    #replace elements we want to change
+    
+    theme(
+      axis.title = element_text(             #axis titles
+                   #family = font,            #font family
+                   size = 12),               #font size
+      
+      axis.text = element_text(              #axis text
+                  # family = font,            #axis famuly
+                   size = 12),                #font size,
+      
+      #grid elements
+      panel.border= element_blank()) + 
+    theme(plot.background = element_blank(),
+        legend.position="none",
+        axis.title.x = element_blank(),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.line.y = element_line(size = 0.5), 
+        axis.text.x = element_text(angle = 20,size=12, face = "italic", color = "black"),axis.text.y = element_text( face="plain", color="black", size=12, angle=0))
+ 
+}
+
+
+```
+
+```{r}
+df_ovipostional <- read.csv("../data/Overnight_CO2_2_13_2024.csv", header = TRUE, stringsAsFactors = FALSE)
+df_ovipostional <- df_ovipostional[df_ovipostional$Use.for.final.graphs == "yes", ]
+df_ovipostional$total_eggs_minus_center <- df_ovipostional$total_eggs - df_ovipostional$eggs_center
+df_ovipostional_fnl <- df_ovipostional[as.numeric(df_ovipostional$total_eggs_minus_center) > 5, ]
+df_ovipostional_fnl <- subset(df_ovipostional_fnl, rowSums(is.na(df_ovipostional_fnl)) != ncol(df_ovipostional_fnl))
+
+
+df_ovipostional_fnl$OPI <- as.numeric(df_ovipostional_fnl$OPI)
+df_ovipostional_fnl$total_eggs_minus_center <- as.numeric(df_ovipostional_fnl$total_eggs_minus_center)
+df_ovipostional_fnl$species2 <- df_ovipostional_fnl$Species
+df_ovipostional_fnl[df_ovipostional_fnl$species2 == "D.subpulchrella NGN6", ]$species2 <- "D. subpulchrella"
+df_ovipostional_fnl[df_ovipostional_fnl$species2 == "D.suzukii Genome", ]$species2 <- "D. suzukii"
+df_ovipostional_fnl[df_ovipostional_fnl$species2 == "D.suzukii SGD 17-5", ]$species2 <- "D. suzukii"
+df_ovipostional_fnl[df_ovipostional_fnl$species2 == "D.melanogaster", ]$species2 <- "D. melanogaster"
+df_ovipostional_fnl <- df_ovipostional_fnl[df_ovipostional_fnl$Species != "D.suzukii Genome", ]
+
+
+```
+
+
+#Overnight CO2 preference
+removed less than 10 eggs
+```{r}
+
+plot1 <- ggplot(data=df_ovipostional_fnl, aes(x=df_ovipostional_fnl$species2,  y=df_ovipostional_fnl$OPI, fill= df_ovipostional_fnl$species2)) +
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  geom_hline(yintercept=0,linetype="solid", color = "black") +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.15), show.legend = FALSE) +
+  ylim(-1.4, 1.01) +
+  ylab("OPI") +
+  theme_ruta() + 
+  theme(aspect.ratio=1)
+
+
+ save_plot("../figures/overnight_OPI_CO2_9_26_22.pdf", plot1,  base_width = 3.5, base_height= 2.5)
+```
+
+getting the summary for stats
+```{r}
+summary(df_ovipostional_fnl$total_eggs_minus_center[df_ovipostional_fnl$Species == "D.subpulchrella NGN6"])
+summary(df_ovipostional_fnl$total_eggs_minus_center[df_ovipostional_fnl$Species == "D.melanogaster"])
+summary(df_ovipostional_fnl$total_eggs_minus_center[df_ovipostional_fnl$Species == "D.suzukii SGD 17-5"])
+
+summary(df_ovipostional_fnl$OPI[df_ovipostional_fnl$Species == "D.subpulchrella NGN6"])
+summary(df_ovipostional_fnl$OPI[df_ovipostional_fnl$Species == "D.melanogaster"])
+mean_se(df_ovipostional_fnl$OPI[df_ovipostional_fnl$Species == "D.melanogaster"])
+mean_se(df_ovipostional_fnl$OPI[df_ovipostional_fnl$Species == "D.suzukii SGD 17-5"])
+mean_se(df_ovipostional_fnl$OPI[df_ovipostional_fnl$Species == "D.subpulchrella NGN6"])
+summary(df_ovipostional_fnl$OPI[df_ovipostional_fnl$Species == "D.suzukii SGD 17-5"])
+
+```
+
+
+
+```{r}
+ptest <- df_ovipostional_fnl
+kruskal.test(ptest$OPI ~ as.factor(ptest$species2))
+pairwise.wilcox.test(ptest$OPI, as.factor(ptest$species2), correct=FALSE, p.adjust.method = "holm")
+
+#different from zero
+
+p_mel <- wilcox.test(ptest[ptest$species2 == "D. melanogaster",]$OPI, mu = 0, alternative = "two.sided")$p.value
+p_suz <- wilcox.test(ptest[ptest$species2 == "D. suzukii",]$OPI, mu = 0, alternative = "two.sided")$p.value
+p_sub <- wilcox.test(ptest[ptest$species2 == "D. subpulchrella",]$OPI, mu = 0, alternative = "two.sided")$p.value
+p.adjust(c(p_mel, p_suz, p_sub), method = "holm")
+
+
+p_values <- c(
+  wilcox.test(ptest[ptest$species2 == "D. melanogaster",]$OPI, mu = 0, alternative = "two.sided")$p.value,
+  wilcox.test(ptest[ptest$species2 == "D. suzukii",]$OPI, mu = 0, alternative = "two.sided")$p.value,
+  wilcox.test(ptest[ptest$species2 == "D. subpulchrella",]$OPI, mu = 0, alternative = "two.sided")$p.value
+)
+
+adjusted_p_values <- p.adjust(p_values, method = "holm")
+```
+
+
+
+#Overnight number of eggs 
+Did not remove trials with less than 10 eggs 
+```{r}
+df <- read.csv("../data/Overnight_CO2_2_13_2024.csv", header = T, stringsAsFactors = F)
+
+plot2 <- df %>% 
+  filter(Use.for.final.graphs == "yes" ) %>%
+  filter(Species != "D.suzukii Genome") %>%
+  mutate(across('Species', str_replace, 'D.melanogaster', 'D. melanogaster')) %>%
+  mutate(across('Species', str_replace, 'D.subpulchrella NGN6', 'D. subpulchrella')) %>%
+  mutate(across('Species', str_replace, 'D.suzukii SGD 17-5', 'D. suzukii')) %>%
+  mutate(total_eggs_minus_center = total_eggs - eggs_center) %>%
+  mutate(eggs.fly.minus.center = total_eggs_minus_center/total_flies) %>%
+
+ggplot(aes(x=Species, fill= Species, y= total_eggs_minus_center)) +
+  ylab("Total Eggs") +
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  geom_jitter(size=3, alpha=1, shape=21,position=position_jitter(0.35), show.legend = FALSE) +
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean,geom='point', color="black") +
+  geom_line(stat="summary", fun.y="mean", aes(group=as.character(Species))) + 
+  ylim(-50, 380) +
+  theme_ruta() +
+  theme(aspect.ratio=1)
+
+ #save_plot("../figures/overnight_total_eggs_CO2_trial_9_25_22.pdf", plot2,  base_width = 3.5, base_height= 2.5)
+
+```
+
+
+#number of eggs stats
+```{r}
+df %>% 
+  #filter(Use.for.final.graphs == "yes" ) %>%
+  filter(Species != "D.suzukii Genome") %>%
+  mutate(across('Species', str_replace, 'D.melanogaster', 'D. melanogaster')) %>%
+  mutate(across('Species', str_replace, 'D.subpulchrella NGN6', 'D. subpulchrella')) %>%
+  mutate(across('Species', str_replace, 'D.suzukii SGD 17-5', 'D. suzukii')) %>%
+  mutate(total_eggs_minus_center = total_eggs - eggs_center) %>%
+  mutate(eggs.fly.minus.center = total_eggs_minus_center/total_flies) %>%
+
+kruskal.test(total_eggs_minus_center ~ as.factor(Species)) 
+
+df2 <- df %>% 
+  filter(Use.for.final.graphs == "yes" ) %>%
+  filter(Species != "D.suzukii Genome") %>%
+  mutate(across('Species', str_replace, 'D.melanogaster', 'D. melanogaster')) %>%
+  mutate(across('Species', str_replace, 'D.subpulchrella NGN6', 'D. subpulchrella')) %>%
+  mutate(across('Species', str_replace, 'D.suzukii SGD 17-5', 'D. suzukii')) %>%
+  mutate(total_eggs_minus_center = total_eggs - eggs_center) %>%
+  mutate(eggs.fly.minus.center = total_eggs_minus_center/total_flies) 
+  
+pairwise.wilcox.test(df2$total_eggs_minus_center, as.factor(df2$Species), correct=FALSE, p.adjust.method = "holm")
+
+#mean and se for text
+mean_se(df2$total_eggs[df2$Species == "D. melanogaster"])
+mean_se(df2$total_eggs[df2$Species == "D. subpulchrella"])
+mean_se(df2$total_eggs[df2$Species == "D. suzukii"])
+```
+
+#Same day trials data
+```{r}
+same_day <-  read.csv("../data/same_day_9_25.csv", header = TRUE, stringsAsFactors = FALSE)
+same_day <- same_day[same_day$Use.for.final.graphs == "yes", ]
+same_day$total_eggs_CO2 <- rowSums(same_day[5:7])
+same_day_air <- same_day[c(1,2,8)]
+same_day_air$trial <- "air"
+colnames(same_day_air) <- c("Date", "Species", "eggs", "trial")
+
+same_day_no_air <- same_day[c(1,2,9)]
+same_day_no_air$trial <- "no air"
+colnames(same_day_no_air) <- c("Date", "Species", "eggs", "trial")
+
+same_day_co2 <- same_day[c(1,2,15)]
+same_day_co2$trial <- "CO2"
+colnames(same_day_co2) <- c("Date", "Species", "eggs", "trial")
+same_day_final <- rbind(same_day_no_air, same_day_air, same_day_co2)
+same_day_final$trial <- factor(same_day_final$trial,levels = c("air", "no air", "CO2"))
+same_day_final_mel <- same_day_final[same_day_final$Species == "D.melanogaster", ]
+
+palette1 <- c("#ffd41a","#ffc11a","#FFAE1A")
+plot3 <- ggplot(data=same_day_final_mel, aes(x= trial, fill = trial, y=eggs)) +
+  scale_colour_manual(values=palette1) + 
+  scale_fill_manual(values=palette1)  + 
+  geom_jitter(size=2.5,alpha=1, shape=21,position=position_jitter(0.15), 
+show.legend = FALSE) +
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom='point', color="black") + 
+  theme_ruta() +ylim(-2, 400)+ylab("Total Eggs")+
+  theme(aspect.ratio=1)
+
+ save_plot("../figures/melanogaster_3trials_9_25_22.pdf", plot3,  base_width = 3.5, base_height= 2.5)
+#ggsave("../figures/melanogaster_3trials_9_25_22.svg", width = 7, height = 7, units = "cm")
+```
+
+```{r}
+kruskal.test(same_day_final_mel$eggs ~ as.factor(same_day_final_mel$trial))
+pairwise.wilcox.test(same_day_final_mel$eggs, as.factor(same_day_final_mel$trial), correct=FALSE, p.adjust.method = "holm")
+```
+
+
+
+```{r}
+
+same_day_final_suz <- same_day_final[same_day_final$Species == "D.suzukii SGD 17-5", ]
+
+palette2 <- c("#cccccc","#666666","#000000")
+
+plot4 <- ggplot(data=same_day_final_suz, aes(x= trial, fill = trial, y=eggs))+scale_colour_manual(values=palette2) + scale_fill_manual(values=palette2)  + geom_jitter(size=2.5,alpha=1, shape=21,position=position_jitter(0.15), 
+show.legend = FALSE)+stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2)+stat_summary(fun.y=mean, geom='point', color="black") + theme_ruta() +ylim(-2, 400)+ylab("Total Eggs") +
+  theme(aspect.ratio=1)
+
+ save_plot("../figures/suzukii_3trials_9_25_22.pdf", plot4,  base_width = 3.5, base_height= 2.5)
+#ggsave("../figures/suzukii_3trials_9_25_22.svg", width = 7, height = 7, units = "cm")
+```
+```{r}
+kruskal.test(same_day_final_suz$eggs ~ as.factor(same_day_final_suz$trial))
+pairwise.wilcox.test(same_day_final_suz$eggs, as.factor(same_day_final_suz$trial), correct=FALSE, p.adjust.method = "bonferroni")
+
+```
+
+```{r}
+same_day_final_sub <- same_day_final[same_day_final$Species == "D.subpulchrella NGN6", ]
+plot5 <- ggplot(data=same_day_final_sub, aes(x= trial, fill = trial, y=eggs))  + geom_jitter(size=2.5,alpha=1, shape=21,position=position_jitter(0.15), 
+show.legend = FALSE)+stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2)+stat_summary(fun.y=mean, geom='point', color="black")+scale_fill_brewer(palette = "Blues") + theme_ruta() +ylim(-2, 400)+ylab("Total Eggs")+
+  theme(aspect.ratio=1)
+
+ save_plot("../figures/subpulchrella_3trials_9_25_22.pdf", plot5,  base_width = 3.5, base_height= 2.5)
+#ggsave("../figures/subpulchrella_3trials_9_25_22.svg", width = 7, height = 7, units = "cm")
+```
+
+```{r}
+kruskal.test(same_day_final_sub$eggs ~ as.factor(same_day_final_sub$trial))
+pairwise.wilcox.test(same_day_final_sub$eggs, as.factor(same_day_final_sub$trial), correct=FALSE, p.adjust.method = "bonferroni")
+
+```
+
+#15 minute positional preference
+```{r}
+df <- read.csv("../data/15_minute_preference_trials_70.csv", header = TRUE, stringsAsFactors = FALSE)
+df <- na.omit(df)
+palette7 <- c("#FFAE1A","#0099CC","#000000")
+
+length(df[df$Species.2 == "D.suzukii", ]$trial) # 54 /2 27
+length(df[df$Species.2 == "D.subpulchrella", ]$trial) # 50 /2 25
+length(df[df$Species.2 == "D.melanogaster", ]$trial) #36 /2 18
+
+df$Species_2 <- sub(" .*", "", df$Species)
+
+
+for (i in 1:length(df$trial)) {
+  df$total_PI[i] <- (df$PI[i]+df$PI[i+1]) / 2
+}
+
+summed_df <- df[df$Round == "1", ]
+
+plot1 <- ggplot(data=summed_df, aes(x=summed_df$Species_2, fill= summed_df$Species_2, y=summed_df$total_PI)) +
+  scale_colour_manual(values=palette7) +
+  scale_fill_manual(values=palette7) +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.2), show.legend = FALSE) +
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1),geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  geom_hline(yintercept=0,linetype="solid", color = "black") +
+  ylim(-1.4, 1.01) +
+  ylab("Positional Preference Index (PPI)") +
+  theme_ruta() + 
+  theme(aspect.ratio=1)
+getwd()
+
+save_plot("../figures/positional_preference_average.pdf", plot1,  base_width = 3.5, base_height= 2.5)
+
+
+```
+
+
+```{r}
+#Significant against groups
+kruskal.test(summed_df$total_PI ~ as.factor(summed_df$Species_2))
+pairwise.wilcox.test(summed_df$total_PI, as.factor(summed_df$Species_2), correct=FALSE, p.adjust.method = "bonferroni")
+
+mean_se(summed_df$PI[summed_df$Species_2 == "D.melanogaster"])
+mean_se(summed_df$PI[summed_df$Species_2 == "D.suzukii"])
+mean_se(summed_df$PI[summed_df$Species_2 == "D.subpulchrella"])
+
+
+#different from zero
+
+p=c(wilcox.test(summed_df[summed_df$Species_2 == "D.melanogaster",]$total_PI, mu = 0, alternative = "two.sided")$p.value, wilcox.test(summed_df[summed_df$Species_2 == "D.suzukii",]$total_PI, mu = 0, alternative = "two.sided")$p.value, wilcox.test(summed_df[summed_df$Species_2 == "D.subpulchrella",]$total_PI, mu = 0, alternative = "two.sided")$p.value)
+
+p.adjust(p, method = "holm")
+```
+
+

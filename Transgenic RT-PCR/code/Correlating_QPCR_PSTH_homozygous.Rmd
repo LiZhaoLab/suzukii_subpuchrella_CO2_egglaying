@@ -1,0 +1,89 @@
+---
+title: "Correlating PSTH with QPCR results"
+author: "Alice"
+date: "2025-10-21"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+```
+
+```{r}
+PSTH_w_estimates <-read.csv("./data_frame_PSTH_with_estimates.csv") %>%
+  group_by(genotype) %>%
+  filter(genotype != "B_estimated") %>%
+  mutate(avg_PSTH = mean(mean, na.rm = TRUE)) %>%
+  ungroup() %>%
+  select(UAS, GAL4, avg_PSTH) %>%
+  unique()
+  
+qPCR_results <-read.csv("./qPCR_results_transgenics.csv") %>%
+  select(where(~ !all(is.na(.)))) %>%
+  group_by(Line) %>%
+  mutate(avg_RQ = mean(RQ, na.rm = TRUE)) %>%
+  ungroup() %>%
+  select(Line, UAS, GAL4, avg_RQ) %>%
+  unique() 
+
+df <- qPCR_results %>%
+  full_join(PSTH_w_estimates, by = c("GAL4", "UAS"))
+
+
+```
+
+#remove either the modeled or unmodeled PSTH for line 5:
+
+```{r}
+
+# Keep only the second Line 5 entry
+df_MODELED <- df %>%
+  slice(-4) 
+
+df_UNMODELED <- df %>%
+  slice(-5) 
+
+```
+
+#correlate with homozygous lines
+
+
+```{r}
+df_homo_MODELED <- df_MODELED %>%
+  filter((df_MODELED[[1]] >= 1 & df_MODELED[[1]] <= 6) | (df_MODELED[[1]] == 9)) %>% slice(-3)
+
+mat_homo_MODELED <- df_homo_MODELED %>%
+  select(Line, avg_RQ, avg_PSTH) %>%
+  column_to_rownames("Line") %>%
+  as.matrix()
+
+# correlation between all lines 
+mat_df <- as.data.frame(mat_homo_MODELED)
+correlation <- cor(mat_df$avg_RQ, mat_df$avg_PSTH, use = "complete.obs")
+
+p <- ggplot(mat_df, aes(x = avg_RQ, y = avg_PSTH)) +
+      geom_point(color = "steelblue", size = 1.5, alpha = 0.7) +
+      geom_smooth(method = "lm", color = "red", se = FALSE, linewidth = 0.8) +
+      labs(
+        x = "avg_RQ",
+        y = "avg_PSTH",
+        title = paste0("Pearson correlation = ", round(correlation, 2))
+      ) +
+      theme_classic(base_size = 12) +  # removes grids and adds clean axes
+      theme(
+        axis.line = element_line(color = "black", linewidth = 0.5),
+        axis.ticks = element_line(color = "black", linewidth = 0.4),
+        plot.title = element_text(size = 12, hjust = 0.5)
+      )
+
+#ggsave("RQ_vs_PSTH_correlation.svg", plot = p, 
+#       width = 4, height = 3, units = "in", dpi = 300)
+print(p)
+```

@@ -1,0 +1,328 @@
+---
+title: "V_analysis_r_wildtype"
+author: "Alice Gadau"
+date: "1/25/2024"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+files from : /Users/alice/Documents/TRP_cont_project/Ephys_transgenic/wildtype_summary_files/sortedORN_2 (old computer)
+Files from /Users/alice/Documents/Paper 2024/Ephys/code (new comp)
+```{r}
+library(dplyr)
+library("ggplot2")
+
+```
+
+```{r}
+theme_ruta_ephys <- function(){ 
+    theme_bw() %+replace%    #replace elements we want to change
+    
+    theme(
+      #grid elements
+      panel.border= element_blank())+theme(plot.background = element_blank(),
+        legend.position="none",
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.line.y = element_line(size = 0.5),
+        axis.line.x = element_line(size = 0.5),
+        axis.text.y = element_text(face="plain", color="black", size=12, angle=0))
+ 
+}
+
+```
+
+
+```{r warning=FALSE}
+plot_melV <- read.csv("../data/summary.all_melV", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:120000) %>% 
+ # slice_sample(n = 9000, replace = FALSE) %>%
+  ggplot() + 
+  geom_line(aes(x = time, y = V1), color = "grey",alpha=0.4) +
+#  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.4)+
+  #geom_line(aes(x = time, y = V3), color = "grey", alpha=0.4)+
+#  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.4)+
+#  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.4)+
+#  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.4)+
+ # geom_line(aes(x = time, y = V7), color = "grey", alpha=0.4)+
+ # geom_line(aes(x = time, y = V8), color = "grey", alpha=0.4)+
+#  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.4)+
+ # geom_line(aes(x = time, y = avg),  size=1.0, color = "#FFAE1A") +
+  xlim(29000,36000) + 
+  ylim(-30,5) +
+  theme_ruta_ephys() + 
+  ylab("mV") + 
+  theme(aspect.ratio=1)
+
+save_plot("../figures/mel_V.pdf",plot_melV,  base_width = 3, base_height= 3)
+#ggsave("Mel_V.jpg", height = 2.3, width =   3.72, units = "in")
+```
+
+#suzukii
+```{r warning=FALSE}
+plot_suzV <- read.csv("../data/summary.all_suzV", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:120000) %>% 
+  slice_sample(n = 5000, replace = FALSE) %>%
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.4) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#000000") +
+  xlim(20000,60000) +
+  ylim(-30,5) +
+  theme_ruta_ephys() + 
+  ylab("mV") + 
+  theme(aspect.ratio=1)
+
+save_plot("../figures/suz_V.pdf",plot_suzV,  base_width = 3, base_height= 3)
+```
+
+```{r warning=FALSE}
+plot_subV <- read.csv("../data/summary.all_subV", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:120000) %>% 
+  slice_sample(n = 5000, replace = FALSE) %>%
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.4) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.4)+
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.4) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#0099CC") +
+  xlim(20000,60000) +
+  ylim(-30,5) +
+  theme_ruta_ephys() + 
+  ylab("mV") + 
+  theme(aspect.ratio=1)
+
+save_plot("../figures/sub_V.pdf",plot_subV,  base_width = 3, base_height= 3)
+```
+
+
+```{r}
+sub <- read.csv("../data/summary.all_subV", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:120000) %>% 
+  slice_sample(n = 5000, replace = FALSE) %>% 
+ # mutate(species = "sub") %>%
+  select(avgsub = avg, timesub = time) 
+
+suz <- read.csv("../data/summary.all_suzV", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:120000) %>% 
+  slice_sample(n = 5000, replace = FALSE) %>%  
+ # mutate(species = "suz") %>%
+  select(avgsuz = avg, timesuz = time) 
+
+mel <- read.csv("../data/summary.all_melV", stringsAsFactors = F, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:120000) %>% 
+  slice_sample(n = 5000, replace = FALSE) %>% 
+  # mutate(species = "mel") %>%
+  select(avgmel = avg, timemel = time) 
+
+avgplot <- cbind(cbind(sub, mel), suz) %>%
+  ggplot() +
+  geom_line(aes(x = timesub, y = avgsub),  size=1.0, color = "#0099CC") +
+  geom_line(aes(x = timesuz, y = avgsuz),  size=1.0, color = "#000000")+
+  geom_line(aes(x = timemel, y = avgmel),  size=1.0, color = "#FFAE1A")+
+ #xlim(30250,32600) + #10000,80000
+  xlim(10000,80000) +
+  #coord_cartesian(xlim = c(30250,32600)) +
+  ylim(-30,5) +
+  theme_ruta_ephys() + 
+  ylab("mV") + 
+  theme(aspect.ratio=1)
+avgplot
+#save_plot("../figures/avg_V.pdf",avgplot,  base_width = 3, base_height= 3)
+```
+
+
+```{r}
+V <- list()
+conditions <- c("MEL", "SUZ", "SUB")
+V[[conditions[1]]] <- "../data/summary.all_melV"
+V[[conditions[2]]] <- "../data/summary.all_suzV"
+V[[conditions[3]]] <- "../data/summary.all_subV"
+
+
+
+V_data <- list()
+
+for (c in 1:length(V)){
+  
+V_data[[c]] <- read.csv(file = V[[c]], stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:120000)  %>% 
+  mutate(genotype = conditions[[c]])
+
+}
+
+
+V_average <- list()
+for (i in 1:length(V_data)) {
+  
+  num_cols <- ncol(V_data[[i]])
+  
+  if (num_cols == 13) {
+    selected_cols <- 1:10
+  } else {
+    selected_cols <- 1:9
+  }
+  
+  
+  minimum_values <- sapply(V_data[[i]][selected_cols], min)
+    
+  V_average[[i]] <- data.frame(
+    mean = colMeans(V_data[[i]][31000:50000, selected_cols]),
+    minimum= minimum_values,
+    genotype = V_data[[i]]$genotype[1])
+   
+    
+    
+     
+}
+
+
+```
+
+#average across minimum
+```{r}
+palette1<- c("#FFAE1A","#0099CC","#000000")
+
+df_max <- do.call(rbind, V_average) 
+plot_box_wt <- df_max %>% 
+  ggplot(aes(x=genotype, y=abs(mean), fill= genotype))+
+  geom_jitter(size=3, shape=21,position=position_jitter(0.15), show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black")+
+ scale_color_manual(values =  palette1) +
+  scale_fill_manual(values =  palette1) +
+  theme_ruta() +
+  theme(#axis.text.x = element_blank(),
+  axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0),
+  axis.title.x = element_blank(),
+  axis.title.y = element_blank()) +
+  theme(aspect.ratio=1)
+save_plot("../figures/boxplot_V_wildtype.pdf", plot_box_wt, base_width = 3.5, base_height= 2.5)
+
+aov(df_max$mean ~ as.factor(df_max$genotype)) %>% TukeyHSD()
+
+kruskal.test(df_max$mean ~ as.factor(df_max$genotype))
+pairwise.wilcox.test(df_max$mean, as.factor(df_max$genotype), correct=FALSE, p.adjust.method = "bonferroni")
+```
+#minimum value 
+
+```{r}
+palette1<- c("#FFAE1A","#0099CC","#000000")
+
+ df_max %>% 
+  ggplot(aes(x=genotype, y=abs(minimum), fill= genotype))+
+  geom_jitter(size=3, shape=21,position=position_jitter(0.15), show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black")+
+ scale_color_manual(values =  palette1) +
+  scale_fill_manual(values =  palette1) +
+  theme_ruta() +
+  theme(#axis.text.x = element_blank(),
+  axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0),
+  axis.title.x = element_blank(),
+  axis.title.y = element_blank()) +
+  theme(aspect.ratio=1)
+save_plot("../figures/boxplot_V_wildtype.pdf", plot_box_min_wt, base_width = 3.5, base_height= 2.5)
+
+aov(df_max$mean ~ as.factor(df_max$genotype)) %>% TukeyHSD()
+
+kruskal.test(df_max$mean ~ as.factor(df_max$genotype))
+pairwise.wilcox.test(df_max$mean, as.factor(df_max$genotype), correct=FALSE, p.adjust.method = "bonferroni")
+```
+
+#ONset slope
+```{r}
+
+
+V_slope <- list()
+
+# Loop through each data frame in the list
+for (i in 1:length(V_data)) {
+  
+  # Determine the number of columns in the current data frame
+  num_cols <- ncol(V_data[[i]])
+  
+  # Select columns based on the number of columns
+  if (num_cols == 13) {
+    selected_cols <- 1:10
+  } else {
+    selected_cols <- 1:9
+  }
+  
+  # Subset the data frame to the desired rows and selected columns
+  df_subset <- data.frame(
+    slope_setup = (V_data[[i]][30250:30570, selected_cols]),
+    time = V_data[[i]][30250:30570, ]$time,
+    genotype = V_data[[i]]$genotype[1]
+  )
+  
+  # Create a data frame to store the slope for each column
+  slope_df <- data.frame(
+    column = character(),
+    slope = numeric(),
+    genotype = character(),
+    stringsAsFactors = FALSE
+  )
+  
+  # Loop through each column and calculate the slope
+  for (j in 1:length(selected_cols)) {
+    # Fit linear regression
+    lm_result <- lm(df_subset[, j] ~ c(1:321))#df_subset$time)
+    # Extract slope coefficient
+    slope <- coef(lm_result)[[2]]
+    # Store slope in the data frame
+    slope_df <- rbind(slope_df, data.frame(column = names(df_subset)[j], slope = slope))
+  }
+  
+  # Assign genotype value once for each column
+  slope_df$genotype <- rep(df_subset$genotype[1])
+  
+  # Store the slope data frame in the list
+  V_slope[[i]] <- slope_df
+}
+
+```
+
+
+```{r}
+df_slope <- do.call(rbind, V_slope) 
+plot_box_wt_slope <- df_slope %>% 
+  ggplot(aes(x=genotype, y=slope, fill= genotype))+
+  geom_jitter(size=3, shape=21,position=position_jitter(0.15), show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black")+
+ scale_color_manual(values =  palette1) +
+  scale_fill_manual(values =  palette1) +
+  theme_ruta_ephys() +
+  theme(#axis.text.x = element_blank(),
+  axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0),
+  axis.title.x = element_blank(),
+  axis.title.y = element_blank()) +
+  theme(aspect.ratio=1)
+#save_plot("../figures/boxplot_V_wildtype_slope.pdf", plot_box_wt_slope, base_width = 3.5, base_height= 2.5)
+kruskal.test(df_slope$slope ~ as.factor(df_slope$genotype))
+pairwise.wilcox.test(df_slope$slope, as.factor(df_slope$genotype), correct=FALSE, p.adjust.method = "holm")
+```
+

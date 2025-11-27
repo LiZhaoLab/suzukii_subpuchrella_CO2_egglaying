@@ -1,0 +1,590 @@
+---
+title: "transgenic ephys"
+author: "Alice Gadau"
+date: "1/22/2024"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, warning=FALSE, message=FALSE}
+library("dplyr")
+library("ggplot2")
+library("extrafont")
+library("gridExtra")
+library("ggpubr")
+library("cowplot")
+```
+
+#Exported data from Matlab 
+I used the following code to export the PSTH code.
+
+summary.allpsth = horzcat(summary.res.psth) # catenate all psths horizontally
+csvwrite('allpsth_sub', summary.allpsth)
+
+```{r}
+theme_ruta_ephys <- function(){ 
+    theme_bw() %+replace%    #replace elements we want to change
+    
+    theme(
+      #grid elements
+      panel.border= element_blank())+theme(plot.background = element_blank(),
+        legend.position="none",
+        axis.title.x = element_blank(),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.line.y = element_line(size = 0.5), 
+        axis.text.x = element_blank(),axis.ticks.x=element_blank(),axis.text.y = element_text(face="plain", color="black", size=12, angle=0))
+ 
+}
+```
+
+#Data visuals
+
+Average across all
+```{r}
+I <- read.csv("../data/allpsth_I", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgI = avg, timeI = time) 
+
+A <- read.csv(file = "../data/allpsth_A", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgA = avg, timeA = time) 
+
+B <- read.csv("../data/allpsth_B", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgB = avg, timeB = time) 
+
+
+C <- read.csv("../data/allpsth_C", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgC = avg, timeC = time) 
+
+D <- read.csv("../data/allpsth_D", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgD = avg, timeD = time) 
+
+E <- read.csv("../data/allpsth_E", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgE = avg, timeE = time)  
+
+Ff <- read.csv("../data/allpsth_F", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgF = avg, timeF = time) 
+
+G <- read.csv("../data/allpsth_G", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgG = avg, timeG = time) 
+
+H <- read.csv("../data/allpsth_H", stringsAsFactors = F, header = F) %>% 
+mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgH = avg, timeH = time) 
+
+I <- read.csv("../data/allpsth_I", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  select(avgI = avg, timeI = time) 
+
+               # A        B            C           D         E           F         G         H           I     
+palette3 = c("#c51b8a","#9970AB", "#A6DBA0", "#5AAE61","#1B7837", "#756bb1", "#eD3497","#8856a7", "#AE017E" )
+avgplot <- cbind(cbind(cbind(cbind(cbind(cbind(cbind(cbind(A, B), C), D), E), Ff),  G), H), I) %>%
+  ggplot() +
+  geom_line(aes(x = timeA, y = avgA),  size=1.0, color = "#c51b8a") +
+  geom_line(aes(x = timeB, y = avgB),  size=1.0, color = "#9970AB") +
+  geom_line(aes(x = timeD, y = avgD),  size=1.0, color = "#5AAE61") +
+  geom_line(aes(x = timeF, y = avgF),  size=1.0, color = "#756bb1") +
+  geom_line(aes(x = timeG, y = avgG),  size=1.0, color = "#eD3497") +
+  geom_line(aes(x = timeH, y = avgH),  size=1.0, color = "#8856a7") +
+  geom_line(aes(x = timeI, y = avgI),  size=1.0, color = "#AE017E") +
+  geom_line(aes(x = timeE, y = avgE),  size=1.0, color = "#1B7837") +
+  geom_line(aes(x = timeC, y = avgC),  size=1.0, color = "#A6DBA0") 
+
+avgplot +  coord_cartesian(xlim = c(3000,3500)) + #xlim = c(22000,25000)
+  ylab("mV") + 
+  theme(aspect.ratio=1)
+avgplot
+```
+
+
+Load data
+#A
+```{r}
+               # A        B         B-2       C           D         E           F         G         H           I         I_2     
+palette3 = c("#c51b8a","#9970AB","#bcbddc", "#A6DBA0", "#5AAE61","#1B7837", "#756bb1", "#eD3497","#8856a7", "#AE017E" , "#FA9FB5")
+
+plotA <- read.csv(file = "../data/allpsth_A", stringsAsFactors = FALSE, header = F) %>% mutate(avg = rowMeans(across())) %>%
+  mutate(time = 1:9000) %>%
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3)+
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#c51b8a") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() + 
+  xlim(1000, 5000)
+  ylim(0,350) +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/A_psth_transgenic.pdf",plotA,  base_width = 2.5, base_height= 2.5)
+```
+
+#B
+```{r}
+plotB <- read.csv(file = "../data/allpsth_B", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% 
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#9970AB") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() +
+  xlim(1000, 5000) +
+  ylim(0,350) +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/B_psth_transgenic.pdf",plotB,  base_width = 2.5, base_height= 2.5)
+```
+
+#C
+```{r}
+plotC <- read.csv(file = "../data/allpsth_C", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% 
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#A6DBA0") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() +
+  xlim(1000, 5000) +
+  ylim(0,350) +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/C_psth_transgenic.pdf",plotC,  base_width = 2.5, base_height= 2.5)
+```
+#D
+```{r}
+plotD <- read.csv(file = "../data/allpsth_D", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% 
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#5AAE61") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() +
+  xlim(1000, 5000) +
+  ylim(0,350) +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/D_psth_transgenic.pdf",plotD,  base_width = 2.5, base_height= 2.5)
+```
+#E
+```{r}
+plotE <- read.csv(file = "../data/allpsth_E", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% 
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#1B7837") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() +
+  xlim(1000, 5000) +
+  ylim(0,350) +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/E_psth_transgenic.pdf",plotE,  base_width = 2.5, base_height= 2.5)
+```
+
+#F
+```{r}
+plotF <- read.csv(file = "../data/allpsth_F", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% 
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#756bb1") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() +
+  xlim(1000, 5000) +
+  ylim(0,350) +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/F_psth_transgenic.pdf",plotF,  base_width = 2.5, base_height= 2.5)
+```
+#G
+```{r}
+PlotG <- read.csv(file = "../data/allpsth_G", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% 
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#eD3497") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() +
+  xlim(1000, 5000) +
+  ylim(0,350) +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/G_psth_transgenic.pdf",PlotG,  base_width = 2.5, base_height= 2.5)
+```
+
+#H
+```{r}
+plotH <- read.csv(file = "../data/allpsth_H", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% 
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#8856a7") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() +
+  xlim(1000, 5000) +
+  ylim(0,350) +
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/H_psth_transgenic.pdf",plotH,  base_width = 2.5, base_height= 2.5)
+```
+
+#I
+```{r}
+plotI<- read.csv(file = "../data/allpsth_I", stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% 
+  ggplot() + geom_line(aes(x = time, y = V1), color = "grey",alpha=0.3) +
+  geom_line(aes(x = time, y = V2), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V3), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V4), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V5), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V6), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V7), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V8), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = V9), color = "grey", alpha=0.3) +
+  geom_line(aes(x = time, y = avg),  size=1.0, color = "#AE017E") +
+  ylab('Spike Rate (spikes/second)') + 
+  theme_ruta_ephys() +
+   xlim(1000, 5000) 
+  ylim(0,350)+
+  theme(aspect.ratio=1)
+
+save_plot("../figures/transgenic_psth/I_psth_transgenic.pdf",plotI,  base_width = 2.5, base_height= 2.5)
+```
+
+#statistics
+```{r}
+
+PSTH <- list()
+conditions <- c("A", "B", "C", "D", "E", "F", "G", "H", "I")
+PSTH[[conditions[1]]] <- "../data/allpsth_A"
+PSTH[[conditions[2]]] <- "../data/allpsth_B"
+PSTH[[conditions[3]]] <- "../data/allpsth_C"
+PSTH[[conditions[4]]] <- "../data/allpsth_D"
+PSTH[[conditions[5]]] <- "../data/allpsth_E"
+PSTH[[conditions[6]]] <- "../data/allpsth_F"
+PSTH[[conditions[7]]] <- "../data/allpsth_G"
+PSTH[[conditions[8]]] <- "../data/allpsth_H"
+PSTH[[conditions[9]]] <- "../data/allpsth_I"
+
+
+PSTH_data <- list()
+
+for (c in 1:length(PSTH)){
+  
+PSTH_data[[c]] <- read.csv(file = PSTH[[c]], stringsAsFactors = FALSE, header = F) %>% 
+  mutate(avg = rowMeans(across())) %>% 
+  mutate(time = 1:9000) %>% mutate(genotype = conditions[[c]])
+
+}
+```
+#Average spike rate at onset 
+```{r}
+#palette1 = c("#000000", "#0099CC", "#F0E68C", "#FFAE1A", "#FFD700", "#B0E2FF", "#C4C4C4", "#63B8FF", "#7D7D7D")
+palette3 = c("#762A83","#DD3497","#A6DBA0", "#5AAE61","#1B7837","#FA9FB5", "#C2A5CF","#AE017E", "#9970AB")
+list_average <- list()
+for (i in 1:length(PSTH_data)) {
+  list_average[[i]] <- as.data.frame(colMeans(PSTH_data[[i]][2080:2100,1:10]))
+  colnames(list_average[[i]]) <- "mean"
+  list_average[[i]]$genotype <- PSTH_data[[i]]$genotype[1:10]
+}
+
+avg_max_plot <- do.call(rbind, list_average) %>% 
+  ggplot(aes(x=reorder(genotype, -mean), y=mean,fill = genotype)) +
+  scale_fill_manual(values = palette3) +
+  geom_jitter(size=3, alpha=1, shape=21,position=position_jitter(0.18), show.legend = FALSE) +
+ # geom_jitter(size=5, shape=20,position=position_jitter(0.1),show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(color="black", size=12, angle=0),
+  #axis.text.x = element_blank(),
+  axis.title.x = element_blank(),
+  axis.title.y = element_blank()) +
+  theme(aspect.ratio=.8)
+
+#save_plot("../figures/transgenic_psth/boxplot_average_at_max_transgenic.pdf",avg_max_plot, base_width = 6, base_height= 4)
+```
+
+#Maximum spike rate at onset
+``` {r}
+list_max <- list()
+for (i in 1:length(PSTH_data)) {
+  list_max[[i]] <- as.data.frame(apply(PSTH_data[[i]][, 1:10], 2, max))
+  colnames(list_max[[i]]) <- "max"
+  list_max[[i]]$genotype <- PSTH_data[[i]]$genotype[1:10]
+}
+
+do.call(rbind, list_max) %>% 
+  ggplot(aes(x=reorder(genotype, -max), y=max, fill = genotype)) +
+  scale_fill_manual(values = palette3) +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.18),show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  theme_classic() +
+  theme() 
+#ggsave("max_at_onset_SE.jpg", height = 4.9, width = 7.93, units = "in", )
+```
+
+#Statistics
+Maximum
+```{r}
+df_max <- do.call(rbind, list_average) #list_max
+  
+code <- matrix("", nrow=9, ncol=2)
+
+rownames(code) <- c("A", "B", "C", "D", "E", "F", "G", "H", "I")
+colnames(code) <- c("UAS", "GAL4")
+code["A", ] <- c("SUZ", "SUZ")
+code["B", ] <- c("SUB", "SUB")
+code["C", ] <- c("MEL", "SUZ")
+code["D", ] <- c("MEL", "MEL")
+code["E", ] <- c("MEL", "SUB")
+code["F", ] <- c("SUB", "MEL")
+code["G", ] <- c("SUZ", "MEL")
+code["H", ] <- c("SUB", "SUZ")
+code["I", ] <- c("SUZ", "SUB")
+
+df1 <- unlist(lapply(df_max[,"genotype"], function(x) code[x,"UAS"]))
+df2 <- unlist(lapply(df_max[,"genotype"], function(x) code[x,"GAL4"]))
+
+df_max <- cbind(df_max[,1:2], as.factor(df1), as.factor(df2))
+colnames(df_max) <- c("max", "genotype", "UAS", "GAL4")
+df_max$dosage <- rep(1, nrow(df_max)) #changed to 1
+df_max[which(df_max[,"genotype"] == "I"), "dosage"] <- .5
+
+df_max %>% 
+  ggplot(aes(x=reorder(genotype, -as.numeric(factor(UAS))), y=max, fill = genotype)) +
+  scale_fill_manual(values = palette3) +
+  geom_jitter(size=3, shape=21,position=position_jitter(0.18),show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  theme_classic() +
+  theme() 
+```
+
+
+
+
+```{r}
+  
+#write.csv(df_max, file = "./Max_onset.csv")
+
+#oneway.test( max ~ UAS, data=df_max, var.equal =FALSE) 
+#oneway.test( max ~ GAL4, data=df_max, var.equal =FALSE) 
+df_max_update <- df_max
+df_max_update[df_max_update$genotype == "I", ]$max <- df_max_update[df_max_update$genotype == "I", ]$max* 1.404933
+
+summary(lm(max ~ UAS, data=df_max))
+summary(lm(max ~ GAL4, data=df_max))
+
+summary(lm(max ~ UAS, data=df_max_update))
+summary(lm(max ~ GAL4, data=df_max_update))
+
+#summary(lm(max ~ UAS + GAL4 , data=df_max))
+
+
+df_maxi <- as.data.frame(df_max) 
+aov(df_maxi$max ~ as.factor(df_maxi$GAL4)) %>% TukeyHSD()
+aov(df_maxi$max ~ as.factor(df_maxi$UAS)) %>% TukeyHSD()
+
+aov(df_max_update$max ~ as.factor(df_max_update$UAS)) %>% TukeyHSD()
+aov(df_max_update$max ~ as.factor(df_max_update$GAL4)) %>% TukeyHSD()
+
+pairwise.wilcox.test(df_max_update$max, df_max_update$GAL4, p.adjust.method = "bonferroni")
+pairwise.wilcox.test(df_max_update$max, df_max_update$UAS, p.adjust.method = "bonferroni")
+```
+
+
+#heatmap
+```{r}
+mean_max <- df_max %>%
+  group_by(genotype) %>%
+  summarise(max_mean = mean(max, na.rm = TRUE)) 
+
+heatmap <- merge(mean_max, df_max %>% select(genotype, UAS, GAL4) %>% unique(), by = "genotype", all.x = TRUE)
+heatmap_ratio <- 
+  heatmap %>% mutate(max_update = max_mean) 
+
+heatmap_ratio$max_update[9] <- heatmap_ratio[heatmap_ratio$genotype == "I", ]$max_update * 1.404933
+```
+get ratio of G/F and A/H and I:B
+
+G:F = 270.7444/185.5656 = 1.459023 (mel>suz & Mel>sub)
+A:H = 269.9000/193.4100 = 1.395481 (Suz>suz & Suz>sub)
+
+I:B = 209.9167/255.1511 = 0.8227152 (sub>suz & sub>sub)
+
+G:D = 260.8160 / 198.0799 = 1.316721
+A:C = 256.7848 / 177.2752 = 1.448509
+
+AVG OF G:F, G:D, A:C, A:H ratio = 1.404933 ** multiply sub>suz by 1.404933
+
+#Heatmap
+
+```{r}
+library(viridis)
+library(RColorBrewer)
+#YlGn
+#palette <- brewer.pal(9, "Purples")[2:7]
+palette_viri <- viridis(256, option = "plasma", direction = -1)#[15:240]
+heatmap_plot <- 
+  ggplot(heatmap, aes(x = GAL4, y = UAS, fill = max_mean)) +
+  geom_tile() +
+  #scale_fill_gradient(high = "#990000", low = "#ffd41a") +
+ # scale_fill_viridis(option="rocket", direction = -1) +
+  scale_fill_gradientn(colors = palette_viri)+
+  geom_tile() +
+  labs(x = "GAL4",
+       y = "UAS") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0)) +
+  theme(aspect.ratio=1)
+
+#save_plot("../figures/transgenic_psth/heatmap_max_transgenic_4_4.pdf",heatmap_plot,  base_width = 4, base_height= 4)
+```
+
+
+```{r}
+
+
+heatmap_dose_correction_plot <- 
+  ggplot(heatmap_ratio, aes(x = GAL4, y = UAS, fill = max_update)) +
+  geom_tile() +
+  scale_fill_gradientn(colors = palette_viri)+
+  geom_tile() +
+  labs(x = "GAL4",
+       y = "UAS") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0)) +
+  theme(aspect.ratio=1)
+save_plot("../figures/transgenic_psth/heatmap_max_transgenic_dose_correction.pdf",heatmap_dose_correction_plot,  base_width = 4, base_height= 4)
+```
+
+
+#steady state
+
+```{r}
+list_steady_state <- list()
+for (i in 1:length(PSTH_data)) {
+  list_steady_state[[i]] <- as.data.frame(colMeans(PSTH_data[[i]][3000:3500,1:10]))
+  colnames(list_steady_state[[i]]) <- "mean_ss"
+  list_steady_state[[i]]$genotype <- PSTH_data[[i]]$genotype[1:10]
+}
+
+avg_max_plot <- do.call(rbind, list_steady_state) %>% 
+  ggplot(aes(x = factor(genotype, levels = c("I", "G", "A", "B", "F", "H","E", "D", "C")), y=mean_ss,fill = genotype)) +
+  scale_fill_manual(values = palette3) +
+  geom_jitter(size=3, alpha=1, shape=21,position=position_jitter(0.18), show.legend = FALSE) +
+ # geom_jitter(size=5, shape=20,position=position_jitter(0.1),show.legend = FALSE) + 
+  stat_summary(fun.data=mean_se, fun.args = list(mult=1), geom="errorbar", color="black", width=0.2) +
+  stat_summary(fun.y=mean, geom="point", color="black") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(color="black", size=12, angle=0),
+  #axis.text.x = element_blank(),
+  axis.title.x = element_blank(),
+  axis.title.y = element_blank()) +
+  theme(aspect.ratio=.8)
+
+
+do.call(rbind, list_steady_state) %>%
+  group_by(genotype) %>%
+  summarise(ss_mean = mean(mean_ss, na.rm = TRUE)) %>%
+  merge(df_max %>% select(genotype, UAS, GAL4) %>% unique(), by = "genotype", all.x = TRUE) %>%
+  ggplot(aes(x = GAL4, y = UAS, fill = ss_mean)) +
+  geom_tile() +
+  scale_fill_gradientn(colors = palette_viri) +
+  geom_tile() +
+  labs(x = "GAL4",
+       y = "UAS") +
+  theme_classic() +
+  theme(axis.text = element_text(size = 12),
+  axis.text.y = element_text(face="plain", color="black", size=12, angle=0)) +
+  theme(aspect.ratio=1)
+```
+

@@ -1,0 +1,142 @@
+﻿trial,ID,Species,Date,1%,0.04%,PI,Total Flies,Agarose,Cover,Round,Species 2
+1,D.melanogaster 1_1,D.melanogaster 1,6.17.21,1,23,-0.916666667,24,agarose,cover,1,D.melanogaster
+1,D.melanogaster 1_2,D.melanogaster 2,6.17.21,2,25,-0.851851852,27,agarose,cover,2,D.melanogaster
+2,D.melanogaster 2_1,D.melanogaster 1,6.17.21,2,17,-0.789473684,19,agarose,cover,1,D.melanogaster
+2,D.melanogaster 2_2,D.melanogaster 2,6.17.21,1,19,-0.9,20,agarose,cover,2,D.melanogaster
+3,D.melanogaster 3_1,D.melanogaster 1,6.17.21,11,5,0.375,16,agarose,cover,1,D.melanogaster
+3,D.melanogaster 3_2,D.melanogaster 2,6.17.21,5,11,-0.375,16,agarose,cover,2,D.melanogaster
+4,D. melanogaster 4_1,D.melanogaster 1,6.20.21,1,16,-0.882352941,17,agarose,cover,1,D.melanogaster
+4,D. melanogaster 4_2,D.melanogaster 2,6.20.21,7,10,-0.176470588,17,agarose,cover,2,D.melanogaster
+5,D. suzukii 1_1,D.suzukii 1,6.21.21,8,8,0,16,agarose,cover,1,D.suzukii
+5,D. suzukii 1_2,D.suzukii 2,6.21.21,11,5,0.375,16,agarose,cover,2,D.suzukii
+6,D. suzukii 2_1,D.suzukii 1,6.21.21,12,4,0.5,16,agarose,cover,1,D.suzukii
+6,D. suzukii 2_2,D.suzukii 2,6.21.21,5,11,-0.375,16,agarose,cover,2,D.suzukii
+7,D. subpulchrella 1_1,D.subpulchrella 1,6.21.21,7,10,-0.176470588,17,agarose,cover,1,D.subpulchrella
+7,D. subpulchrella 1_2,D.subpulchrella 2,6.21.21,9,8,0.058823529,17,agarose,cover,2,D.subpulchrella
+8,D. suzukii 3_1,D.suzukii 1,6.22.21,8,6,0.142857143,14,agarose,cover,1,D.suzukii
+8,D.suzukii 3_2,D.suzukii 2,6.22.21,6,8,-0.142857143,14,agarose,cover,2,D.suzukii
+9,D.suzukii 4_1,D.suzukii 1,6.22.21,5,6,-0.090909091,11,agarose,cover,1,D.suzukii
+9,D.suzukii 4_1,D.suzukii 2,6.22.21,6,4,0.2,10,agarose,cover,2,D.suzukii
+10,subpulchrella 2_1,D.subpulchrella 1,6.22.21,4,8,-0.333333333,12,agarose,cover,1,D.subpulchrella
+10,subpulchrella 2_2,D.subpulchrella 2,6.22.21,8,4,0.333333333,12,agarose,cover,2,D.subpulchrella
+11,subpulchrella 3_1,D.subpulchrella 1,6.22.21,5,8,-0.230769231,13,agarose,cover,1,D.subpulchrella
+11,subpulchrella 3_2,D.subpulchrella 2,6.22.21,6,4,0.2,10,agarose,cover,2,D.subpulchrella
+12,subpulchrella 4_1,D.subpulchrella 1,6.22.21,8,3,0.454545455,11,agarose,cover,1,D.subpulchrella
+12,subpulchrella 4_2,D.subpulchrella 2,6.22.21,3,9,-0.5,12,agarose,cover,2,D.subpulchrella
+13,D. suzukii 5_1,D.suzukii 1,6.23.21,6,11,-0.294117647,17,agarose,cover,1,D.suzukii
+13,D. suzukii 5_2,D.suzukii 2,6.23.21,7,10,-0.176470588,17,agarose,cover,2,D.suzukii
+14,subpulchrella 5_1,D.subpulchrella 1,6.23.21,6,12,-0.333333333,18,agarose,cover,1,D.subpulchrella
+14,subpulchrella 5_2,D.subpulchrella 2,6.23.21,12,6,0.333333333,18,agarose,cover,2,D.subpulchrella
+15,D.melanogaster 5_1,D.melanogaster 1,6.23.21,4,14,-0.555555556,18,agarose,cover,1,D.melanogaster
+15,D.melanogaster 5_2,D.melanogaster 2,6.23.21,8,9,-0.058823529,17,agarose,cover,2,D.melanogaster
+16,subpulchrella 6_1,D.subpulchrella 1,6.23.21,7,10,-0.176470588,17,agarose,cover,1,D.subpulchrella
+16,subpulchrella 6_2,D.subpulchrella 2,6.23.21,10,6,0.25,16,agarose,cover,2,D.subpulchrella
+17,D. suzukii 6_1,D.suzukii 1,6.23.21,6,10,-0.25,16,agarose,cover,1,D.suzukii
+17,D. suzukii 6_2,D.suzukii 2,6.23.21,9,7,0.125,16,agarose,cover,2,D.suzukii
+18,D.melanogaster 6_1,D.melanogaster 1,6.24.21,9,10,-0.052631579,19,agarose,cover,1,D.melanogaster
+18,D.melanogaster 6_2,D.melanogaster 2,6.24.21,8,12,-0.2,20,agarose,cover,2,D.melanogaster
+19,D.melanogaster 7_1,D.melanogaster 1,6.24.21,0,17,-1,17,agarose,cover,1,D.melanogaster
+19,D.melanogaster 7_2,D.melanogaster 2,6.24.21,0,21,-1,21,agarose,cover,2,D.melanogaster
+20,subpulchrella 8_1,D.subpulchrella 1,6.24.21,9,8,0.058823529,17,agarose,cover,1,D.subpulchrella
+20,subpulchrella 8_2,D.subpulchrella 2,6.24.21,7,8,-0.066666667,15,agarose,cover,2,D.subpulchrella
+21,D. suzukii 8_1,D.suzukii 1,6.24.21,11,8,0.157894737,19,agarose,cover,1,D.suzukii
+21,D. suzukii 8_2,D.suzukii 2,6.24.21,8,10,-0.111111111,18,agarose,cover,2,D.suzukii
+22,D.melanogaster 9_1,D.melanogaster 1,6.25.21,0,19,-1,19,agarose,cover,1,D.melanogaster
+22,D.melanogaster 9_2,D.melanogaster 2,6.25.21,9,10,-0.052631579,19,agarose,cover,2,D.melanogaster
+23,D.melanogaster 10_1,D.melanogaster 1,6.25.21,1,15,-0.875,16,agarose,cover,1,D.melanogaster
+23,D.melanogaster 10_2,D.melanogaster 2,6.25.21,3,9,-0.5,12,agarose,cover,2,D.melanogaster
+24,D. suzukii 9_1,D.suzukii 1,6.25.21,11,6,0.294117647,17,agarose,cover,1,D.suzukii
+24,D. suzukii 9_2,D.suzukii 2,6.25.21,9,10,-0.052631579,19,agarose,cover,2,D.suzukii
+25,D.suzukii 10_1,D.suzukii 1,6.25.21,7,11,-0.222222222,18,agarose ,cover,1,D.suzukii
+25,D.suzukii 10_2,D.suzukii 2,6.25.21,10,8,0.111111111,18,agarose,cover ,2,D.suzukii
+26,subpulchrella 9_1,D.subpulchrella 1,6.25.21,6,9,-0.2,15,agarose ,cover ,1,D.subpulchrella
+26,subpulchrella 9_2,D.subpulchrella 2,6.25.21,9,6,0.2,15,agarose ,cover ,2,D.subpulchrella
+27,subpulchrella 10_1,D.subpulchrella 1,6.25.21,9,10,-0.052631579,19,agarose ,cover ,1,D.subpulchrella
+27,subpulchrella 10_2,D.subpulchrella 2,6.25.21,11,9,0.1,20,agarose ,cover ,2,D.subpulchrella
+28,D.melanogaster 11_1,D.melanogaster 1,6.28.21,0,17,-1,17,agarose ,cover ,1,D.melanogaster
+28,D.melanogaster 11_2,D.melanogaster 2,6.28.21,5,10,-0.333333333,15,agarose ,cover ,2,D.melanogaster
+29,D.melanogaster 12_1,D.melanogaster 1,6.28.21,9,10,-0.052631579,19,agarose ,cover ,1,D.melanogaster
+29,D.melanogaster 12_2,D.melanogaster 2,6.28.21,4,12,-0.5,16,agarose ,cover ,2,D.melanogaster
+30,D.suzukii 11_1,D.suzukii 1,6.28.21,11,5,0.375,16,agarose ,cover ,1,D.suzukii
+30,D.suzukii 11_2,D.suzukii 2,6.28.21,5,10,-0.333333333,15,agarose ,cover ,2,D.suzukii
+31,D.suzukii 12_1,D.suzukii 1,6.28.21,5,11,-0.375,16,no agarose,cover ,1,D.suzukii
+31,D.suzukii 12_2,D.suzukii 2,6.28.21,12,4,0.5,16,no agarose ,cover ,2,D.suzukii
+32,subpulchrella 11_1,D.subpulchrella 1,6.28.21,10,9,0.052631579,19,agarose ,cover ,1,D.subpulchrella
+32,subpulchrella 11_2,D.subpulchrella 2,6.28.21,9,9,0,18,agarose ,cover ,2,D.subpulchrella
+33,subpulchrella 12_1,D.subpulchrella 1,6.28.21,7,7,0,14,agarose ,cover ,1,D.subpulchrella
+33,subpulchrella 12_2,D.subpulchrella 2,6.28.21,8,7,0.066666667,15,agarose ,cover ,2,D.subpulchrella
+34,D.melanogaster 13_1,D.melanogaster 1,6.29.2021 ,4,15,-0.578947368,19,agarose ,cover ,1,D.melanogaster
+34,D.melanogaster 13_2,D.melanogaster 2,6.29.2021 ,16,3,0.684210526,19,agarose ,cover ,2,D.melanogaster
+35,D.melanogaster 14_1,D.melanogaster 1,6.29.2021 ,3,14,-0.647058824,17,agarose ,cover ,1,D.melanogaster
+35,D.melanogaster 14_2,D.melanogaster 2,6.29.2021 ,13,5,0.444444444,18,agarose ,cover ,2,D.melanogaster
+36,D.suzukii 13_1,D.suzukii 1,6.29.2021 ,10,4,0.428571429,14,agarose,cover,1,D.suzukii
+36,D.suzukii 13_2,D.suzukii 2,6.29.2021 ,5,9,-0.285714286,14,agarose,cover,2,D.suzukii
+37,D.suzukii 14_1,D.suzukii 1,6.29.2021 ,5,13,-0.444444444,18,agarose ,cover,1,D.suzukii
+37,D.suzukii 14_2,D.suzukii 2,6.29.2021 ,9,9,0,18,agarose,cover ,2,D.suzukii
+38,subpulchrella 13_1,D.subpulchrella 1,6.29.2021 ,9,10,-0.052631579,19,agarose ,cover ,1,D.subpulchrella
+38,subpulchrella 13_2,D.subpulchrella 2,6.29.2021 ,10,9,0.052631579,19,agarose ,cover ,2,D.subpulchrella
+39,subpulchrella 14_1,D.subpulchrella 1,6.29.2021 ,3,13,-0.625,16,agarose ,cover ,1,D.subpulchrella
+39,subpulchrella 14_2,D.subpulchrella 2,6.29.2021 ,13,3,0.625,16,agarose ,cover ,2,D.subpulchrella
+40,D.melanogaster 15_1,D.melanogaster 1,6.30.2021,5,15,-0.5,20,agarose,cover,1,D.melanogaster
+40,D.melanogaster 15_2,D.melanogaster 2,6.30.2021,8,12,-0.2,20,agarose,cover,2,D.melanogaster
+41,D.melanogaster 16_1,D.melanogaster 1,6.30.2021,7,11,-0.222222222,18,agarose,cover,1,D.melanogaster
+41,D.melanogaster 16_2,D.melanogaster 2,6.30.2021,6,13,-0.368421053,19,agarose,cover,2,D.melanogaster
+42,D.suzukii 15_1,D.suzukii 1,6.30.2021,5,10,-0.333333333,15,agarose,cover,1,D.suzukii
+42,D.suzukii 15_2,D.suzukii 2,6.30.2021,11,5,0.375,16,agarose,cover,2,D.suzukii
+43,D.suzukii 16_1,D.suzukii 1,6.30.2021,8,9,-0.058823529,17,agarose,cover,1,D.suzukii
+43,D.suzukii 16_2,D.suzukii 2,6.30.2021,8,8,0,16,agarose,cover,2,D.suzukii
+44,subpulchrella 15_1,D.subpulchrella 1,7.1.2021,11,5,0.375,16,agarose,cover,1,D.subpulchrella
+44,subpulchrella 15_2,D.subpulchrella 2,7.1.2021,6,11,-0.294117647,17,agarose,cover,2,D.subpulchrella
+45,subpulchrella 16_1,D.subpulchrella 1,7.1.2021,6,12,-0.333333333,18,agarose,cover,1,D.subpulchrella
+45,subpulchrella 16_2,D.subpulchrella 2,7.1.2021,13,16,-0.103448276,29,agarose,cover,2,D.subpulchrella
+47,D.melanogaster 18_1,D.melanogaster 1,7.1.2021,5,13,-0.444444444,18,agarose,cover,1,D.melanogaster
+47,D.melanogaster 18_2,D.melanogaster 2,7.1.2021,12,6,0.333333333,18,agarose,cover,2,D.melanogaster
+48,D.suzukii 17_1,D.suzukii 1,7.1.2021,9,9,0,18,agarose,cover,1,D.suzukii
+48,D.suzukii 17_2,D.suzukii 2,7.1.2021,11,9,0.1,20,agarose,cover,2,D.suzukii
+49,D.suzukii 18_1,D.suzukii 1,7.1.2021,6,13,-0.368421053,19,agarose,cover,1,D.suzukii
+49,D.suzukii 18_2,D.suzukii 2,7.1.2021,7,12,-0.263157895,19,agarose,cover,2,D.suzukii
+50,subpulchrella 17_1,D.subpulchrella 1,7.2.2021,10,4,0.428571429,14,agarose,cover,1,D.subpulchrella
+50,subpulchrella 17_2,D.subpulchrella 2,7.2.2021,5,10,-0.333333333,15,agarose,cover,2,D.subpulchrella
+51,subpulchrella 18_1,D.subpulchrella 1,7.2.2021,7,7,0,14,agarose,cover,1,D.subpulchrella
+51,subpulchrella 18_2,D.subpulchrella 2,7.2.2021,7,8,-0.066666667,15,agarose,cover,2,D.subpulchrella
+52,D.melanogaster 19_1,D.melanogaster 1,7.2.2021,0,17,-1,17,agarose,cover,1,D.melanogaster
+52,D.melanogaster 19_2,D.melanogaster 2,7.2.2021,4,14,-0.555555556,18,agarose,cover,2,D.melanogaster
+53,D.melanogaster 20_1,D.melanogaster 1,7.2.2021,0,16,-1,16,agarose,cover,1,D.melanogaster
+53,D.melanogaster 20_2,D.melanogaster 2,7.2.2021,0,17,-1,17,agarose,cover,2,D.melanogaster
+54,D.suzukii 19_1,D.suzukii 1,7.6.2021,10,8,0.111111111,18,agarose,cover,1,D.suzukii
+54,D.suzukii 19_2,D.suzukii 2,7.6.2021,10,10,0,20,agarose,cover,2,D.suzukii
+55,D.suzukii 20_1,D.suzukii 1,7.6.2021,9,8,0.058823529,17,agarose,cover,1,D.suzukii
+55,D.suzukii 20_2,D.suzukii 2,7.6.2021,8,8,0,16,agarose,cover,2,D.suzukii
+56,subpulchrella 19_1,D.subpulchrella 1,7.6.2021,9,11,-0.1,20,agarose,cover,1,D.subpulchrella
+56,subpulchrella 19_2,D.subpulchrella 2,7.6.2021,11,9,0.1,20,agarose,cover,2,D.subpulchrella
+57,subpulchrella 20_1,D.subpulchrella 1,7.6.2021,8,6,0.142857143,14,agarose,cover,1,D.subpulchrella
+57,subpulchrella 20_2,D.subpulchrella 2,7.6.2021,6,7,-0.076923077,13,agarose,cover,2,D.subpulchrella
+58,D.suzukii 21_1,D.suzukii 1,7.7.2021,12,4,0.5,16,agarose,cover,1,D.suzukii
+58,D.suzukii 21_2,D.suzukii 2,7.7.2021,6,10,-0.25,16,agarose,cover,2,D.suzukii
+59,D.suzukii 22_1,D.suzukii 1,7.7.2021,14,7,0.333333333,21,agarose,cover,1,D.suzukii
+59,D.suzukii 22_2,D.suzukii 2,7.7.2021,7,11,-0.222222222,18,agarose,cover,2,D.suzukii
+60,subpulchrella 21_1,D.subpulchrella 1,7.7.2021,4,8,-0.333333333,12,agarose,cover,1,D.subpulchrella
+60,subpulchrella 21_2,D.subpulchrella 2,7.7.2021,7,4,0.272727273,11,agarose,cover,2,D.subpulchrella
+61,subpulchrella 22_1,D.subpulchrella 1,7.7.2021,7,8,-0.066666667,15,agarose,cover,1,D.subpulchrella
+61,subpulchrella 22_2,D.subpulchrella 2,7.7.2021,10,5,0.333333333,15,agarose,cover,2,D.subpulchrella
+62,D.suzukii 23_1,D.suzukii 1,7.7.2021,9,7,0.125,16,agarose,cover,1,D.suzukii
+62,D.suzukii 23_2,D.suzukii 2,7.7.2021,9,7,0.125,16,agarose,cover,2,D.suzukii
+63,D.suzukii 24_1,D.suzukii 1,7.7.2021,10,4,0.428571429,14,agarose,cover,1,D.suzukii
+63,D.suzukii 24_2,D.suzukii 2,7.7.2021,4,11,-0.466666667,15,agarose,cover,2,D.suzukii
+64,subpulchrella 23_1,D.subpulchrella 1,7.8.2021,7,11,-0.222222222,18,agarose,cover,1,D.subpulchrella
+64,subpulchrella 23_2,D.subpulchrella 2,7.8.2021,12,6,0.333333333,18,agarose,cover,2,D.subpulchrella
+65,subpulchrella 24_1,D.subpulchrella 1,7.8..2021,6,13,-0.368421053,19,agarose,cover,1,D.subpulchrella
+65,subpulchrella 24_2,D.subpulchrella 2,7.8.2021,13,6,0.368421053,19,agarose,cover,2,D.subpulchrella
+66,D.suzukii 25_1,D.suzukii 1,7.8.2021,13,3,0.625,16,agarose,cover,1,D.suzukii
+66,D.suzukii 25_2,D.suzukii 2,7.8.2021,4,11,-0.466666667,15,agarose,cover,2,D.suzukii
+67,D.suzukii 26_1,D.suzukii 1,7.8..2021,5,12,-0.411764706,17,agarose,cover,1,D.suzukii
+67,D.suzukii 26_2,D.suzukii 2,7.8.2021,11,6,0.294117647,17,agarose,cover,2,D.suzukii
+68,subpulchrella 25_1,D.subpulchrella 1,7.8.2021,7,11,-0.222222222,18,agarose,cover,1,D.subpulchrella
+68,subpulchrella 25_2,D.subpulchrella 2,7.8.2021,11,7,0.222222222,18,agarose,cover,2,D.subpulchrella
+69,subpulchrella 26_1,D.subpulchrella 1,7.8..2021,6,13,-0.368421053,19,agarose,cover,1,D.subpulchrella
+69,subpulchrella 26_2,D.subpulchrella 2,7.8.2021,11,7,0.222222222,18,agarose,cover,2,D.subpulchrella
+70,D.suzukii 27_1,D.suzukii 1,7.9.2021,7,5,0.166666667,12,agarose,cover,1,D.suzukii
+70,D.suzukii 27_2,D.suzukii 2,7.9.2021,7,8,-0.066666667,15,agarose,cover,2,D.suzukii
+71,D.suzukii 28_1,D.suzukii 1,7.9.2021,6,9,-0.2,15,agarose,cover,1,D.suzukii
+71,D.suzukii 28_2,D.suzukii 2,7.9.2021,10,5,0.333333333,15,agarose,cover,2,D.suzukii
+,,,,,,,,,,,
